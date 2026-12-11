@@ -36,5 +36,395 @@ generations:
     cli_version: unknown
     generator_versions:
       fernapi/fern-ruby-sdk: 1.26.1
-current_generation: 81ccd260d2991f069aadd3618760791e9ac066de
-patches: []
+  - commit_sha: 54735727fbefc74ee8a28be96ba0ea8bdbd505d0
+    tree_hash: a5176cb5f852e20e6cb5b9bfba8d7d382a96b5cb
+    timestamp: 2026-12-11T18:06:34.896Z
+    cli_version: unknown
+    generator_versions:
+      fernapi/fern-ruby-sdk: 1.47.1
+current_generation: 54735727fbefc74ee8a28be96ba0ea8bdbd505d0
+patches:
+  - id: patch-bc59e273
+    content_hash: sha256:ef8f7fe75329ccbdc0a4e463ae90ff8640c45368d9cead34c03d13a56f78131a
+    original_commit: bc59e2738a93944e9dc62a7f1b16cf7d3131f725
+    original_message: Release 1.0.3
+    original_author: mailchimp-api-bot <idi-api-core@intuit.com>
+    base_generation: 57a6f4fe18e1432f9e22fdf421418080e2dd7737
+    files:
+      - lib/mailchimp/client.rb
+      - lib/mailchimp/version.rb
+    patch_content: |
+      diff --git a/README.md b/README.md
+      index 51fbcbd..1b07c34 100644
+      --- a/README.md
+      +++ b/README.md
+      @@ -1,5 +1,6 @@
+       # Mailchimp Ruby Library
+       
+      +[![fern shield](https://img.shields.io/badge/%F0%9F%8C%BF-Built%20with%20Fern-brightgreen)](https://buildwithfern.com?utm_source=github&utm_medium=github&utm_campaign=readme&utm_source=https%3A%2F%2Fgithub.com%2Fmailchimp%2Fmailchimp-marketing-ruby-sdk)
+       
+       The Mailchimp Ruby library provides convenient access to the Mailchimp APIs from Ruby.
+       
+      diff --git a/lib/mailchimp/client.rb b/lib/mailchimp/client.rb
+      index 04a60f9..627cd53 100644
+      --- a/lib/mailchimp/client.rb
+      +++ b/lib/mailchimp/client.rb
+      @@ -11,7 +11,7 @@ module Mailchimp
+             @raw_client = Mailchimp::Internal::Http::RawClient.new(
+               base_url: base_url || Mailchimp::Environment::DEFAULT,
+               headers: {
+      -          "User-Agent" => "mailchimp-marketing/0.0.219",
+      +          "User-Agent" => "mailchimp-marketing/1.0.3",
+                 "X-Fern-Language" => "Ruby",
+                 Authorization: "Bearer #{token}"
+               },
+      diff --git a/lib/mailchimp/version.rb b/lib/mailchimp/version.rb
+      index c2c586f..287cec3 100644
+      --- a/lib/mailchimp/version.rb
+      +++ b/lib/mailchimp/version.rb
+      @@ -1,5 +1,5 @@
+       # frozen_string_literal: true
+       
+       module Mailchimp
+      -  VERSION = "0.0.219"
+      +  VERSION = "1.0.3"
+       end
+    theirs_snapshot:
+      README.md: |
+        # Mailchimp Ruby Library
+
+        [![fern shield](https://img.shields.io/badge/%F0%9F%8C%BF-Built%20with%20Fern-brightgreen)](https://buildwithfern.com?utm_source=github&utm_medium=github&utm_campaign=readme&utm_source=https%3A%2F%2Fgithub.com%2Fmailchimp%2Fmailchimp-marketing-ruby-sdk)
+
+        The Mailchimp Ruby library provides convenient access to the Mailchimp APIs from Ruby.
+
+        ## Table of Contents
+
+        - [Reference](#reference)
+        - [Usage](#usage)
+        - [Environments](#environments)
+        - [Errors](#errors)
+        - [Advanced](#advanced)
+          - [Retries](#retries)
+          - [Timeouts](#timeouts)
+          - [Additional Headers](#additional-headers)
+          - [Additional Query Parameters](#additional-query-parameters)
+        - [Contributing](#contributing)
+
+        ## Reference
+
+        A full reference for this library is available [here](https://github.com/mailchimp/mailchimp-marketing-ruby-sdk/blob/HEAD/./reference.md).
+
+        ## Usage
+
+        Instantiate and use the client with the following:
+
+        ```ruby
+        require "mailchimp"
+
+        client = Mailchimp::Client.new(token: "<token>")
+
+        client.account_exports.create(include_stages: %w[audiences gallery_files])
+        ```
+
+        ## Environments
+
+        This SDK allows you to configure different environments or custom URLs for API requests. You can either use the predefined environments or specify your own custom URL.
+        ### Environments
+        ```ruby
+        require "mailchimp"
+
+        mailchimp = Mailchimp::Client.new(
+            base_url: Mailchimp::Environment::DEFAULT
+        )
+        ```
+
+        ### Custom URL
+        ```ruby
+        require "mailchimp"
+
+        client = Mailchimp::Client.new(
+            base_url: "https://example.com"
+        )
+        ```
+
+        ## Errors
+
+        Failed API calls will raise errors that can be rescued from granularly.
+
+        ```ruby
+        require "mailchimp"
+
+        client = Mailchimp::Client.new(
+            base_url: "https://example.com"
+        )
+
+        begin
+            result = client.account_exports.create
+        rescue Mailchimp::Errors::TimeoutError
+            puts "API didn't respond before our timeout elapsed"
+        rescue Mailchimp::Errors::ServiceUnavailableError
+            puts "API returned status 503, is probably overloaded, try again later"
+        rescue Mailchimp::Errors::ServerError
+            puts "API returned some other 5xx status, this is probably a bug"
+        rescue Mailchimp::Errors::ResponseError => e
+            puts "API returned an unexpected status other than 5xx: #{e.code} #{e.message}"
+        rescue Mailchimp::Errors::ApiError => e
+            puts "Some other error occurred when calling the API: #{e.message}"
+        end
+        ```
+
+        ## Advanced
+
+        ### Retries
+
+        The SDK is instrumented with automatic retries. A request will be retried as long as the request is deemed
+        retryable and the number of retry attempts has not grown larger than the configured retry limit (default: 2).
+
+        A request is deemed retryable when any of the following HTTP status codes is returned:
+
+        - [408](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/408) (Timeout)
+        - [429](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429) (Too Many Requests)
+        - [5XX](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status#server_error_responses) (Internal Server Error)
+
+        The `retryStatusCodes` configuration controls which [5XX](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status#server_error_responses) status codes are retried:
+
+        - `legacy` (default): Retries `408`, `429`, `500`, `502`, `503`, `504`, `521`, `522`, `524`
+        - `recommended`: Retries `408`, `429`, `502`, `503`, `504` only (excludes `500 Internal Server Error` to avoid retrying non-idempotent failures)
+
+        Use the `max_retries` option to configure this behavior.
+
+        ```ruby
+        require "mailchimp"
+
+        client = Mailchimp::Client.new(
+            base_url: "https://example.com",
+            max_retries: 3  # Configure max retries (default is 2)
+        )
+        ```
+
+        ### Timeouts
+
+        The SDK defaults to a 60 second timeout. Use the `timeout` option to configure this behavior.
+
+        ```ruby
+        require "mailchimp"
+
+        response = client.account_exports.create(
+            ...,
+            timeout: 30  # 30 second timeout
+        )
+        ```
+
+        ### Additional Headers
+
+        If you would like to send additional headers as part of the request, use the `additional_headers` request option.
+
+        ```ruby
+        require "mailchimp"
+
+        response = client.account_exports.create(
+            ...,
+            request_options: {
+                additional_headers: {
+                    "X-Custom-Header" => "custom-value"
+                }
+            }
+        )
+        ```
+
+        ### Additional Query Parameters
+
+        If you would like to send additional query parameters as part of the request, use the `additional_query_parameters` request option.
+
+        ```ruby
+        require "mailchimp"
+
+        response = client.account_exports.create(
+            ...,
+            request_options: {
+                additional_query_parameters: {
+                    "custom_param" => "custom-value"
+                }
+            }
+        )
+        ```
+
+        ## Contributing
+
+        While we value open-source contributions to this SDK, this library is generated programmatically.
+        Additions made directly to this library would have to be moved over to our generation code,
+        otherwise they would be overwritten upon the next generated release. Feel free to open a PR as
+        a proof of concept, but know that we will not be able to merge it as-is. We suggest opening
+        an issue first to discuss with us!
+
+        On the other hand, contributions to the README are always very welcome!
+      lib/mailchimp/client.rb: |
+        # frozen_string_literal: true
+
+        module Mailchimp
+          class Client
+            # @param token [String]
+            # @param base_url [String, nil]
+            # @param max_retries [Integer]
+            #
+            # @return [void]
+            def initialize(token:, base_url: nil, max_retries: 2)
+              @raw_client = Mailchimp::Internal::Http::RawClient.new(
+                base_url: base_url || Mailchimp::Environment::DEFAULT,
+                headers: {
+                  "User-Agent" => "mailchimp-marketing/1.0.3",
+                  "X-Fern-Language" => "Ruby",
+                  Authorization: "Bearer #{token}"
+                },
+                max_retries: max_retries
+              )
+            end
+
+            # @return [Mailchimp::Root::Client]
+            def root
+              @root ||= Mailchimp::Root::Client.new(client: @raw_client)
+            end
+
+            # @return [Mailchimp::AccountExports::Client]
+            def account_exports
+              @account_exports ||= Mailchimp::AccountExports::Client.new(client: @raw_client)
+            end
+
+            # @return [Mailchimp::ActivityFeed::Client]
+            def activity_feed
+              @activity_feed ||= Mailchimp::ActivityFeed::Client.new(client: @raw_client)
+            end
+
+            # @return [Mailchimp::Audiences::Client]
+            def audiences
+              @audiences ||= Mailchimp::Audiences::Client.new(client: @raw_client)
+            end
+
+            # @return [Mailchimp::AuthorizedApps::Client]
+            def authorized_apps
+              @authorized_apps ||= Mailchimp::AuthorizedApps::Client.new(client: @raw_client)
+            end
+
+            # @return [Mailchimp::Automations::Client]
+            def automations
+              @automations ||= Mailchimp::Automations::Client.new(client: @raw_client)
+            end
+
+            # @return [Mailchimp::BatchWebhooks::Client]
+            def batch_webhooks
+              @batch_webhooks ||= Mailchimp::BatchWebhooks::Client.new(client: @raw_client)
+            end
+
+            # @return [Mailchimp::Batches::Client]
+            def batches
+              @batches ||= Mailchimp::Batches::Client.new(client: @raw_client)
+            end
+
+            # @return [Mailchimp::CampaignFolders::Client]
+            def campaign_folders
+              @campaign_folders ||= Mailchimp::CampaignFolders::Client.new(client: @raw_client)
+            end
+
+            # @return [Mailchimp::Campaigns::Client]
+            def campaigns
+              @campaigns ||= Mailchimp::Campaigns::Client.new(client: @raw_client)
+            end
+
+            # @return [Mailchimp::ConnectedSites::Client]
+            def connected_sites
+              @connected_sites ||= Mailchimp::ConnectedSites::Client.new(client: @raw_client)
+            end
+
+            # @return [Mailchimp::Conversations::Client]
+            def conversations
+              @conversations ||= Mailchimp::Conversations::Client.new(client: @raw_client)
+            end
+
+            # @return [Mailchimp::CustomerJourneys::Client]
+            def customer_journeys
+              @customer_journeys ||= Mailchimp::CustomerJourneys::Client.new(client: @raw_client)
+            end
+
+            # @return [Mailchimp::Ecommerce::Client]
+            def ecommerce
+              @ecommerce ||= Mailchimp::Ecommerce::Client.new(client: @raw_client)
+            end
+
+            # @return [Mailchimp::FacebookAds::Client]
+            def facebook_ads
+              @facebook_ads ||= Mailchimp::FacebookAds::Client.new(client: @raw_client)
+            end
+
+            # @return [Mailchimp::FileManager::Client]
+            def file_manager
+              @file_manager ||= Mailchimp::FileManager::Client.new(client: @raw_client)
+            end
+
+            # @return [Mailchimp::LandingPages::Client]
+            def landing_pages
+              @landing_pages ||= Mailchimp::LandingPages::Client.new(client: @raw_client)
+            end
+
+            # @return [Mailchimp::Lists::Client]
+            def lists
+              @lists ||= Mailchimp::Lists::Client.new(client: @raw_client)
+            end
+
+            # @return [Mailchimp::Surveys::Client]
+            def surveys
+              @surveys ||= Mailchimp::Surveys::Client.new(client: @raw_client)
+            end
+
+            # @return [Mailchimp::Ping::Client]
+            def ping
+              @ping ||= Mailchimp::Ping::Client.new(client: @raw_client)
+            end
+
+            # @return [Mailchimp::Reporting::Client]
+            def reporting
+              @reporting ||= Mailchimp::Reporting::Client.new(client: @raw_client)
+            end
+
+            # @return [Mailchimp::Reports::Client]
+            def reports
+              @reports ||= Mailchimp::Reports::Client.new(client: @raw_client)
+            end
+
+            # @return [Mailchimp::SearchCampaigns::Client]
+            def search_campaigns
+              @search_campaigns ||= Mailchimp::SearchCampaigns::Client.new(client: @raw_client)
+            end
+
+            # @return [Mailchimp::SmsCampaigns::Client]
+            def sms_campaigns
+              @sms_campaigns ||= Mailchimp::SmsCampaigns::Client.new(client: @raw_client)
+            end
+
+            # @return [Mailchimp::SearchMembers::Client]
+            def search_members
+              @search_members ||= Mailchimp::SearchMembers::Client.new(client: @raw_client)
+            end
+
+            # @return [Mailchimp::TemplateFolders::Client]
+            def template_folders
+              @template_folders ||= Mailchimp::TemplateFolders::Client.new(client: @raw_client)
+            end
+
+            # @return [Mailchimp::Templates::Client]
+            def templates
+              @templates ||= Mailchimp::Templates::Client.new(client: @raw_client)
+            end
+
+            # @return [Mailchimp::VerifiedDomains::Client]
+            def verified_domains
+              @verified_domains ||= Mailchimp::VerifiedDomains::Client.new(client: @raw_client)
+            end
+          end
+        end
+      lib/mailchimp/version.rb: |
+        # frozen_string_literal: true
+
+        module Mailchimp
+          VERSION = "1.0.3"
+        end
+    status: unresolved
