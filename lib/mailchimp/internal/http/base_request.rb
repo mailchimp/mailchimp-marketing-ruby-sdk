@@ -1,5 +1,21 @@
 # frozen_string_literal: true
 
+# Copyright © 2026 Intuit Inc.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 module Mailchimp
   module Internal
     module Http
@@ -25,7 +41,12 @@ module Mailchimp
         # @return [Hash] The query parameters merged with additional query parameters from request options.
         def encode_query
           additional_query = @request_options&.dig(:additional_query_parameters) || @request_options&.dig("additional_query_parameters") || {}
-          @query.merge(additional_query)
+          Internal::Types::Utils.serialize_times(@query.merge(additional_query))
+        end
+
+        # @return [Hash] The additional body parameters from request options, keyed by wire-format name.
+        def additional_body_parameters
+          @request_options&.dig(:additional_body_parameters) || @request_options&.dig("additional_body_parameters") || {}
         end
 
         # Child classes should implement:
@@ -33,6 +54,31 @@ module Mailchimp
         # - encode_body: Returns the encoded HTTP request body.
 
         private
+
+        # Merges additional_body_parameters from request_options on top of the request body.
+        # Keys are used as-is (API wire-format names) and are normalized to strings so that a
+        # caller-supplied key always overrides the SDK-serialized field with the same name.
+        # When the body is nil the additional parameters become the body, except for GET and HEAD
+        # requests, which are sent without a body (the additional parameters are ignored). Bodies
+        # that are not hash-like (arrays, primitives) are returned unchanged.
+        # @param body [Object, nil] The request body.
+        # @return [Object, nil] The merged request body.
+        def merge_additional_body_parameters(body)
+          additional_body = additional_body_parameters
+          return body if additional_body.nil? || additional_body.empty?
+          return body if body.nil? && bodyless_method?
+
+          additional_body = additional_body.to_h.transform_keys(&:to_s)
+          return additional_body if body.nil?
+          return body if body.is_a?(::Array) || !body.respond_to?(:to_h)
+
+          body.to_h.transform_keys(&:to_s).merge(additional_body)
+        end
+
+        # @return [Boolean] Whether the request method is one that is sent without a body (GET, HEAD).
+        def bodyless_method?
+          %w[GET HEAD].include?(@method.to_s.upcase)
+        end
 
         # Merges additional_headers from request_options into sdk_headers, filtering out
         # any keys that collide with SDK-set or client-protected headers (case-insensitive).

@@ -1,5 +1,21 @@
 # frozen_string_literal: true
 
+# Copyright © 2026 Intuit Inc.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 module Mailchimp
   module LandingPages
     class Client
@@ -55,7 +71,7 @@ module Mailchimp
           (response.body.to_s.empty? ? nil : Mailchimp::LandingPages::Types::ListLandingPagesResponse.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -101,7 +117,7 @@ module Mailchimp
           (response.body.to_s.empty? ? nil : Mailchimp::Types::LandingPage.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -145,7 +161,7 @@ module Mailchimp
           (response.body.to_s.empty? ? nil : Mailchimp::Types::LandingPage.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -181,7 +197,7 @@ module Mailchimp
         return if code.between?(200, 299)
 
         error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-        raise error_class.new(response.body, code: code)
+        raise error_class.new(response.body, code: code, headers: response.to_hash)
       end
 
       # Update a landing page.
@@ -222,7 +238,7 @@ module Mailchimp
           (response.body.to_s.empty? ? nil : Mailchimp::Types::LandingPage.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -258,7 +274,7 @@ module Mailchimp
         return if code.between?(200, 299)
 
         error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-        raise error_class.new(response.body, code: code)
+        raise error_class.new(response.body, code: code, headers: response.to_hash)
       end
 
       # Unpublish a landing page that is in draft or has been published.
@@ -293,7 +309,7 @@ module Mailchimp
         return if code.between?(200, 299)
 
         error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-        raise error_class.new(response.body, code: code)
+        raise error_class.new(response.body, code: code, headers: response.to_hash)
       end
 
       # Get the the HTML for your landing page.
@@ -336,7 +352,7 @@ module Mailchimp
           (response.body.to_s.empty? ? nil : Mailchimp::LandingPages::Types::ListContentLandingPagesResponse.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
     end
