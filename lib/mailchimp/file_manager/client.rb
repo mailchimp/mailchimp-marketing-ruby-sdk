@@ -1,5 +1,21 @@
 # frozen_string_literal: true
 
+# Copyright © 2026 Intuit Inc.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 module Mailchimp
   module FileManager
     class Client
@@ -37,13 +53,22 @@ module Mailchimp
           raise Mailchimp::Errors::TimeoutError
         end
         code = response.code.to_i
-        return if code.between?(200, 299)
-
-        error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-        raise error_class.new(response.body, code: code)
+        if code.between?(200, 299)
+          Mailchimp::Internal::Types::Utils.coerce(Internal::Types::Array[Mailchimp::FileManager::Types::ListFileManagerResponseItem], (response.body.to_s.empty? ? nil : JSON.parse(response.body, symbolize_names: true)))
+        else
+          error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
+        end
       end
 
       # Get a list of available images and files stored in the File Manager for the account.
+      #
+      # Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::GalleryFile` in the
+      # `files` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a
+      # `Mailchimp::FileManager::Types::ListFilesFileManagerResponse`, including its other fields.
+      #
+      # No request is sent by this call. The first page is requested when you start iterating (or call
+      # `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
       #
       # @param request_options [Hash]
       # @param params [Hash]
@@ -66,7 +91,7 @@ module Mailchimp
       # @example
       #   client.file_manager.list_files
       #
-      # @return [Mailchimp::FileManager::Types::ListFilesFileManagerResponse]
+      # @return [Mailchimp::Internal::OffsetItemIterator]
       def list_files(request_options: {}, **params)
         params = Mailchimp::Internal::Types::Utils.normalize_keys(params)
         query_params = {}
@@ -102,11 +127,11 @@ module Mailchimp
           end
           code = response.code.to_i
           if code.between?(200, 299)
-            parsed_response = Mailchimp::FileManager::Types::ListFilesFileManagerResponse.load(response.body)
+            parsed_response = (response.body.to_s.empty? ? nil : Mailchimp::FileManager::Types::ListFilesFileManagerResponse.load(response.body))
             [parsed_response, response]
           else
             error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-            raise error_class.new(response.body, code: code)
+            raise error_class.new(response.body, code: code, headers: response.to_hash)
           end
         end
       end
@@ -144,10 +169,10 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::GalleryFile.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::GalleryFile.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -188,10 +213,10 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::GalleryFile.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::GalleryFile.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -227,7 +252,7 @@ module Mailchimp
         return if code.between?(200, 299)
 
         error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-        raise error_class.new(response.body, code: code)
+        raise error_class.new(response.body, code: code, headers: response.to_hash)
       end
 
       # Update a file in the File Manager.
@@ -265,14 +290,22 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::GalleryFile.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::GalleryFile.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
       # Get a list of all folders in the File Manager.
+      #
+      # Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each
+      # `Mailchimp::FileManager::Types::ListFoldersFileManagerResponseFoldersItem` in the `folders` field of every page,
+      # requesting pages as they are needed. Call `pages` on it to get each page as a
+      # `Mailchimp::FileManager::Types::ListFoldersFileManagerResponse`, including its other fields.
+      #
+      # No request is sent by this call. The first page is requested when you start iterating (or call
+      # `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
       #
       # @param request_options [Hash]
       # @param params [Hash]
@@ -292,7 +325,7 @@ module Mailchimp
       # @example
       #   client.file_manager.list_folders
       #
-      # @return [Mailchimp::FileManager::Types::ListFoldersFileManagerResponse]
+      # @return [Mailchimp::Internal::OffsetItemIterator]
       def list_folders(request_options: {}, **params)
         params = Mailchimp::Internal::Types::Utils.normalize_keys(params)
         query_params = {}
@@ -325,11 +358,11 @@ module Mailchimp
           end
           code = response.code.to_i
           if code.between?(200, 299)
-            parsed_response = Mailchimp::FileManager::Types::ListFoldersFileManagerResponse.load(response.body)
+            parsed_response = (response.body.to_s.empty? ? nil : Mailchimp::FileManager::Types::ListFoldersFileManagerResponse.load(response.body))
             [parsed_response, response]
           else
             error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-            raise error_class.new(response.body, code: code)
+            raise error_class.new(response.body, code: code, headers: response.to_hash)
           end
         end
       end
@@ -364,10 +397,10 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::FileManager::Types::CreateFolderFileManagerResponse.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::FileManager::Types::CreateFolderFileManagerResponse.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -408,10 +441,10 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::FileManager::Types::GetFolderFileManagerResponse.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::FileManager::Types::GetFolderFileManagerResponse.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -447,7 +480,7 @@ module Mailchimp
         return if code.between?(200, 299)
 
         error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-        raise error_class.new(response.body, code: code)
+        raise error_class.new(response.body, code: code, headers: response.to_hash)
       end
 
       # Update a specific File Manager folder.
@@ -488,14 +521,21 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::FileManager::Types::UpdateFolderFileManagerResponse.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::FileManager::Types::UpdateFolderFileManagerResponse.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
       # Get a list of available images and files stored in this folder.
+      #
+      # Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::GalleryFile` in the
+      # `files` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a
+      # `Mailchimp::FileManager::Types::ListFolderFilesFileManagerResponse`, including its other fields.
+      #
+      # No request is sent by this call. The first page is requested when you start iterating (or call
+      # `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
       #
       # @param request_options [Hash]
       # @param params [Hash]
@@ -519,7 +559,7 @@ module Mailchimp
       # @example
       #   client.file_manager.list_folder_files(folder_id: "folder_id")
       #
-      # @return [Mailchimp::FileManager::Types::ListFolderFilesFileManagerResponse]
+      # @return [Mailchimp::Internal::OffsetItemIterator]
       def list_folder_files(request_options: {}, **params)
         params = Mailchimp::Internal::Types::Utils.normalize_keys(params)
         query_params = {}
@@ -555,11 +595,11 @@ module Mailchimp
           end
           code = response.code.to_i
           if code.between?(200, 299)
-            parsed_response = Mailchimp::FileManager::Types::ListFolderFilesFileManagerResponse.load(response.body)
+            parsed_response = (response.body.to_s.empty? ? nil : Mailchimp::FileManager::Types::ListFolderFilesFileManagerResponse.load(response.body))
             [parsed_response, response]
           else
             error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-            raise error_class.new(response.body, code: code)
+            raise error_class.new(response.body, code: code, headers: response.to_hash)
           end
         end
       end

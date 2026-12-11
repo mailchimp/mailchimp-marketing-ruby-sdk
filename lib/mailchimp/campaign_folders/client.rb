@@ -1,5 +1,21 @@
 # frozen_string_literal: true
 
+# Copyright © 2026 Intuit Inc.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 module Mailchimp
   module CampaignFolders
     class Client
@@ -11,6 +27,14 @@ module Mailchimp
       end
 
       # Get all folders used to organize campaigns.
+      #
+      # Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each
+      # `Mailchimp::Types::CampaignFoldersFoldersItem` in the `folders` field of every page, requesting pages as they
+      # are needed. Call `pages` on it to get each page as a `Mailchimp::Types::CampaignFolders`, including its other
+      # fields.
+      #
+      # No request is sent by this call. The first page is requested when you start iterating (or call
+      # `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
       #
       # @param request_options [Hash]
       # @param params [Hash]
@@ -27,7 +51,7 @@ module Mailchimp
       # @example
       #   client.campaign_folders.list
       #
-      # @return [Mailchimp::Types::CampaignFolders]
+      # @return [Mailchimp::Internal::OffsetItemIterator]
       def list(request_options: {}, **params)
         params = Mailchimp::Internal::Types::Utils.normalize_keys(params)
         query_params = {}
@@ -57,11 +81,11 @@ module Mailchimp
           end
           code = response.code.to_i
           if code.between?(200, 299)
-            parsed_response = Mailchimp::Types::CampaignFolders.load(response.body)
+            parsed_response = (response.body.to_s.empty? ? nil : Mailchimp::Types::CampaignFolders.load(response.body))
             [parsed_response, response]
           else
             error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-            raise error_class.new(response.body, code: code)
+            raise error_class.new(response.body, code: code, headers: response.to_hash)
           end
         end
       end
@@ -96,10 +120,10 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::CampaignFolders.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::CampaignFolders.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -140,10 +164,10 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::CampaignFolders::Types::GetCampaignFoldersResponse.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::CampaignFolders::Types::GetCampaignFoldersResponse.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -179,7 +203,7 @@ module Mailchimp
         return if code.between?(200, 299)
 
         error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-        raise error_class.new(response.body, code: code)
+        raise error_class.new(response.body, code: code, headers: response.to_hash)
       end
 
       # Update a specific folder used to organize campaigns.
@@ -220,10 +244,10 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::CampaignFolders::Types::UpdateCampaignFoldersResponse.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::CampaignFolders::Types::UpdateCampaignFoldersResponse.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
     end

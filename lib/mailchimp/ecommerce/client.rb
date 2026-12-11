@@ -1,5 +1,21 @@
 # frozen_string_literal: true
 
+# Copyright © 2026 Intuit Inc.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 module Mailchimp
   module Ecommerce
     class Client
@@ -38,14 +54,21 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Ecommerce::Types::ListEcommerceResponse.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Ecommerce::Types::ListEcommerceResponse.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
       # Get information about an account's orders.
+      #
+      # Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::ECommerceOrder` in the
+      # `orders` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a
+      # `Mailchimp::Ecommerce::Types::ListOrdersEcommerceResponse`, including its other fields.
+      #
+      # No request is sent by this call. The first page is requested when you start iterating (or call
+      # `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
       #
       # @param request_options [Hash]
       # @param params [Hash]
@@ -66,7 +89,7 @@ module Mailchimp
       # @example
       #   client.ecommerce.list_orders
       #
-      # @return [Mailchimp::Ecommerce::Types::ListOrdersEcommerceResponse]
+      # @return [Mailchimp::Internal::OffsetItemIterator]
       def list_orders(request_options: {}, **params)
         params = Mailchimp::Internal::Types::Utils.normalize_keys(params)
         query_params = {}
@@ -100,16 +123,23 @@ module Mailchimp
           end
           code = response.code.to_i
           if code.between?(200, 299)
-            parsed_response = Mailchimp::Ecommerce::Types::ListOrdersEcommerceResponse.load(response.body)
+            parsed_response = (response.body.to_s.empty? ? nil : Mailchimp::Ecommerce::Types::ListOrdersEcommerceResponse.load(response.body))
             [parsed_response, response]
           else
             error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-            raise error_class.new(response.body, code: code)
+            raise error_class.new(response.body, code: code, headers: response.to_hash)
           end
         end
       end
 
       # Get information about all stores in the account.
+      #
+      # Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::ECommerceStore` in the
+      # `stores` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a
+      # `Mailchimp::Ecommerce::Types::ListStoresEcommerceResponse`, including its other fields.
+      #
+      # No request is sent by this call. The first page is requested when you start iterating (or call
+      # `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
       #
       # @param request_options [Hash]
       # @param params [Hash]
@@ -126,7 +156,7 @@ module Mailchimp
       # @example
       #   client.ecommerce.list_stores
       #
-      # @return [Mailchimp::Ecommerce::Types::ListStoresEcommerceResponse]
+      # @return [Mailchimp::Internal::OffsetItemIterator]
       def list_stores(request_options: {}, **params)
         params = Mailchimp::Internal::Types::Utils.normalize_keys(params)
         query_params = {}
@@ -156,11 +186,11 @@ module Mailchimp
           end
           code = response.code.to_i
           if code.between?(200, 299)
-            parsed_response = Mailchimp::Ecommerce::Types::ListStoresEcommerceResponse.load(response.body)
+            parsed_response = (response.body.to_s.empty? ? nil : Mailchimp::Ecommerce::Types::ListStoresEcommerceResponse.load(response.body))
             [parsed_response, response]
           else
             error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-            raise error_class.new(response.body, code: code)
+            raise error_class.new(response.body, code: code, headers: response.to_hash)
           end
         end
       end
@@ -200,10 +230,10 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::ECommerceStore.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::ECommerceStore.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -244,10 +274,10 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::ECommerceStore.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::ECommerceStore.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -284,7 +314,7 @@ module Mailchimp
         return if code.between?(200, 299)
 
         error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-        raise error_class.new(response.body, code: code)
+        raise error_class.new(response.body, code: code, headers: response.to_hash)
       end
 
       # Update a store.
@@ -322,14 +352,21 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::ECommerceStore.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::ECommerceStore.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
       # Get information about a store's carts.
+      #
+      # Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::ECommerceCart` in the
+      # `carts` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a
+      # `Mailchimp::Ecommerce::Types::ListStoreCartsEcommerceResponse`, including its other fields.
+      #
+      # No request is sent by this call. The first page is requested when you start iterating (or call
+      # `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
       #
       # @param request_options [Hash]
       # @param params [Hash]
@@ -347,7 +384,7 @@ module Mailchimp
       # @example
       #   client.ecommerce.list_store_carts(store_id: "store_id")
       #
-      # @return [Mailchimp::Ecommerce::Types::ListStoreCartsEcommerceResponse]
+      # @return [Mailchimp::Internal::OffsetItemIterator]
       def list_store_carts(request_options: {}, **params)
         params = Mailchimp::Internal::Types::Utils.normalize_keys(params)
         query_params = {}
@@ -377,11 +414,11 @@ module Mailchimp
           end
           code = response.code.to_i
           if code.between?(200, 299)
-            parsed_response = Mailchimp::Ecommerce::Types::ListStoreCartsEcommerceResponse.load(response.body)
+            parsed_response = (response.body.to_s.empty? ? nil : Mailchimp::Ecommerce::Types::ListStoreCartsEcommerceResponse.load(response.body))
             [parsed_response, response]
           else
             error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-            raise error_class.new(response.body, code: code)
+            raise error_class.new(response.body, code: code, headers: response.to_hash)
           end
         end
       end
@@ -436,10 +473,10 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::ECommerceCart.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::ECommerceCart.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -484,10 +521,10 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::ECommerceCart.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::ECommerceCart.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -527,7 +564,7 @@ module Mailchimp
         return if code.between?(200, 299)
 
         error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-        raise error_class.new(response.body, code: code)
+        raise error_class.new(response.body, code: code, headers: response.to_hash)
       end
 
       # Update a specific cart.
@@ -569,14 +606,21 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::ECommerceCart.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::ECommerceCart.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
       # Get information about a cart's line items.
+      #
+      # Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::ECommerceCartLineItem`
+      # in the `lines` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as
+      # a `Mailchimp::Ecommerce::Types::ListStoreCartLinesEcommerceResponse`, including its other fields.
+      #
+      # No request is sent by this call. The first page is requested when you start iterating (or call
+      # `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
       #
       # @param request_options [Hash]
       # @param params [Hash]
@@ -598,7 +642,7 @@ module Mailchimp
       #     cart_id: "cart_id"
       #   )
       #
-      # @return [Mailchimp::Ecommerce::Types::ListStoreCartLinesEcommerceResponse]
+      # @return [Mailchimp::Internal::OffsetItemIterator]
       def list_store_cart_lines(request_options: {}, **params)
         params = Mailchimp::Internal::Types::Utils.normalize_keys(params)
         query_params = {}
@@ -628,11 +672,11 @@ module Mailchimp
           end
           code = response.code.to_i
           if code.between?(200, 299)
-            parsed_response = Mailchimp::Ecommerce::Types::ListStoreCartLinesEcommerceResponse.load(response.body)
+            parsed_response = (response.body.to_s.empty? ? nil : Mailchimp::Ecommerce::Types::ListStoreCartLinesEcommerceResponse.load(response.body))
             [parsed_response, response]
           else
             error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-            raise error_class.new(response.body, code: code)
+            raise error_class.new(response.body, code: code, headers: response.to_hash)
           end
         end
       end
@@ -681,10 +725,10 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::ECommerceCartLineItem.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::ECommerceCartLineItem.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -731,10 +775,10 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::ECommerceCartLineItem.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::ECommerceCartLineItem.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -776,7 +820,7 @@ module Mailchimp
         return if code.between?(200, 299)
 
         error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-        raise error_class.new(response.body, code: code)
+        raise error_class.new(response.body, code: code, headers: response.to_hash)
       end
 
       # Update a specific cart line item.
@@ -820,14 +864,21 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::ECommerceCartLineItem.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::ECommerceCartLineItem.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
       # Get information about a store's customers.
+      #
+      # Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::ECommerceCustomer` in
+      # the `customers` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as
+      # a `Mailchimp::Ecommerce::Types::ListStoreCustomersEcommerceResponse`, including its other fields.
+      #
+      # No request is sent by this call. The first page is requested when you start iterating (or call
+      # `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
       #
       # @param request_options [Hash]
       # @param params [Hash]
@@ -846,7 +897,7 @@ module Mailchimp
       # @example
       #   client.ecommerce.list_store_customers(store_id: "store_id")
       #
-      # @return [Mailchimp::Ecommerce::Types::ListStoreCustomersEcommerceResponse]
+      # @return [Mailchimp::Internal::OffsetItemIterator]
       def list_store_customers(request_options: {}, **params)
         params = Mailchimp::Internal::Types::Utils.normalize_keys(params)
         query_params = {}
@@ -877,11 +928,11 @@ module Mailchimp
           end
           code = response.code.to_i
           if code.between?(200, 299)
-            parsed_response = Mailchimp::Ecommerce::Types::ListStoreCustomersEcommerceResponse.load(response.body)
+            parsed_response = (response.body.to_s.empty? ? nil : Mailchimp::Ecommerce::Types::ListStoreCustomersEcommerceResponse.load(response.body))
             [parsed_response, response]
           else
             error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-            raise error_class.new(response.body, code: code)
+            raise error_class.new(response.body, code: code, headers: response.to_hash)
           end
         end
       end
@@ -925,10 +976,10 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::ECommerceCustomer.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::ECommerceCustomer.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -973,10 +1024,10 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::ECommerceCustomer.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::ECommerceCustomer.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -1019,10 +1070,10 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::ECommerceCustomer.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::ECommerceCustomer.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -1062,7 +1113,7 @@ module Mailchimp
         return if code.between?(200, 299)
 
         error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-        raise error_class.new(response.body, code: code)
+        raise error_class.new(response.body, code: code, headers: response.to_hash)
       end
 
       # Update a customer.
@@ -1103,14 +1154,21 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::ECommerceCustomer.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::ECommerceCustomer.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
       # Get information about a store's orders.
+      #
+      # Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::ECommerceOrder` in the
+      # `orders` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a
+      # `Mailchimp::Ecommerce::Types::ListStoreOrdersEcommerceResponse`, including its other fields.
+      #
+      # No request is sent by this call. The first page is requested when you start iterating (or call
+      # `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
       #
       # @param request_options [Hash]
       # @param params [Hash]
@@ -1132,7 +1190,7 @@ module Mailchimp
       # @example
       #   client.ecommerce.list_store_orders(store_id: "store_id")
       #
-      # @return [Mailchimp::Ecommerce::Types::ListStoreOrdersEcommerceResponse]
+      # @return [Mailchimp::Internal::OffsetItemIterator]
       def list_store_orders(request_options: {}, **params)
         params = Mailchimp::Internal::Types::Utils.normalize_keys(params)
         query_params = {}
@@ -1166,11 +1224,11 @@ module Mailchimp
           end
           code = response.code.to_i
           if code.between?(200, 299)
-            parsed_response = Mailchimp::Ecommerce::Types::ListStoreOrdersEcommerceResponse.load(response.body)
+            parsed_response = (response.body.to_s.empty? ? nil : Mailchimp::Ecommerce::Types::ListStoreOrdersEcommerceResponse.load(response.body))
             [parsed_response, response]
           else
             error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-            raise error_class.new(response.body, code: code)
+            raise error_class.new(response.body, code: code, headers: response.to_hash)
           end
         end
       end
@@ -1225,10 +1283,10 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::ECommerceOrder.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::ECommerceOrder.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -1273,10 +1331,10 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::ECommerceOrder.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::ECommerceOrder.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -1316,7 +1374,7 @@ module Mailchimp
         return if code.between?(200, 299)
 
         error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-        raise error_class.new(response.body, code: code)
+        raise error_class.new(response.body, code: code, headers: response.to_hash)
       end
 
       # Update a specific order.
@@ -1358,14 +1416,21 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::ECommerceOrder.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::ECommerceOrder.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
       # Get information about an order's line items.
+      #
+      # Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::ECommerceOrderLineItem`
+      # in the `lines` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as
+      # a `Mailchimp::Ecommerce::Types::ListStoreOrderLinesEcommerceResponse`, including its other fields.
+      #
+      # No request is sent by this call. The first page is requested when you start iterating (or call
+      # `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
       #
       # @param request_options [Hash]
       # @param params [Hash]
@@ -1387,7 +1452,7 @@ module Mailchimp
       #     order_id: "order_id"
       #   )
       #
-      # @return [Mailchimp::Ecommerce::Types::ListStoreOrderLinesEcommerceResponse]
+      # @return [Mailchimp::Internal::OffsetItemIterator]
       def list_store_order_lines(request_options: {}, **params)
         params = Mailchimp::Internal::Types::Utils.normalize_keys(params)
         query_params = {}
@@ -1417,11 +1482,11 @@ module Mailchimp
           end
           code = response.code.to_i
           if code.between?(200, 299)
-            parsed_response = Mailchimp::Ecommerce::Types::ListStoreOrderLinesEcommerceResponse.load(response.body)
+            parsed_response = (response.body.to_s.empty? ? nil : Mailchimp::Ecommerce::Types::ListStoreOrderLinesEcommerceResponse.load(response.body))
             [parsed_response, response]
           else
             error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-            raise error_class.new(response.body, code: code)
+            raise error_class.new(response.body, code: code, headers: response.to_hash)
           end
         end
       end
@@ -1470,10 +1535,10 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::ECommerceOrderLineItem.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::ECommerceOrderLineItem.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -1520,10 +1585,10 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::ECommerceOrderLineItem.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::ECommerceOrderLineItem.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -1565,7 +1630,7 @@ module Mailchimp
         return if code.between?(200, 299)
 
         error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-        raise error_class.new(response.body, code: code)
+        raise error_class.new(response.body, code: code, headers: response.to_hash)
       end
 
       # Update a specific order line item.
@@ -1609,14 +1674,21 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::ECommerceOrderLineItem.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::ECommerceOrderLineItem.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
       # Get information about a store's products.
+      #
+      # Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::ECommerceProduct` in the
+      # `products` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a
+      # `Mailchimp::Ecommerce::Types::ListStoreProductsEcommerceResponse`, including its other fields.
+      #
+      # No request is sent by this call. The first page is requested when you start iterating (or call
+      # `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
       #
       # @param request_options [Hash]
       # @param params [Hash]
@@ -1634,7 +1706,7 @@ module Mailchimp
       # @example
       #   client.ecommerce.list_store_products(store_id: "store_id")
       #
-      # @return [Mailchimp::Ecommerce::Types::ListStoreProductsEcommerceResponse]
+      # @return [Mailchimp::Internal::OffsetItemIterator]
       def list_store_products(request_options: {}, **params)
         params = Mailchimp::Internal::Types::Utils.normalize_keys(params)
         query_params = {}
@@ -1664,11 +1736,11 @@ module Mailchimp
           end
           code = response.code.to_i
           if code.between?(200, 299)
-            parsed_response = Mailchimp::Ecommerce::Types::ListStoreProductsEcommerceResponse.load(response.body)
+            parsed_response = (response.body.to_s.empty? ? nil : Mailchimp::Ecommerce::Types::ListStoreProductsEcommerceResponse.load(response.body))
             [parsed_response, response]
           else
             error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-            raise error_class.new(response.body, code: code)
+            raise error_class.new(response.body, code: code, headers: response.to_hash)
           end
         end
       end
@@ -1715,10 +1787,10 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::ECommerceProduct.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::ECommerceProduct.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -1763,10 +1835,10 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::ECommerceProduct.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::ECommerceProduct.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -1810,10 +1882,10 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::ECommerceProduct.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::ECommerceProduct.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -1853,7 +1925,7 @@ module Mailchimp
         return if code.between?(200, 299)
 
         error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-        raise error_class.new(response.body, code: code)
+        raise error_class.new(response.body, code: code, headers: response.to_hash)
       end
 
       # Update a specific product.
@@ -1895,14 +1967,22 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::ECommerceProduct.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::ECommerceProduct.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
       # Get information about a product's images.
+      #
+      # Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each
+      # `Mailchimp::Ecommerce::Types::ListStoreProductImagesEcommerceResponseImagesItem` in the `images` field of every
+      # page, requesting pages as they are needed. Call `pages` on it to get each page as a
+      # `Mailchimp::Ecommerce::Types::ListStoreProductImagesEcommerceResponse`, including its other fields.
+      #
+      # No request is sent by this call. The first page is requested when you start iterating (or call
+      # `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
       #
       # @param request_options [Hash]
       # @param params [Hash]
@@ -1924,7 +2004,7 @@ module Mailchimp
       #     product_id: "product_id"
       #   )
       #
-      # @return [Mailchimp::Ecommerce::Types::ListStoreProductImagesEcommerceResponse]
+      # @return [Mailchimp::Internal::OffsetItemIterator]
       def list_store_product_images(request_options: {}, **params)
         params = Mailchimp::Internal::Types::Utils.normalize_keys(params)
         query_params = {}
@@ -1954,11 +2034,11 @@ module Mailchimp
           end
           code = response.code.to_i
           if code.between?(200, 299)
-            parsed_response = Mailchimp::Ecommerce::Types::ListStoreProductImagesEcommerceResponse.load(response.body)
+            parsed_response = (response.body.to_s.empty? ? nil : Mailchimp::Ecommerce::Types::ListStoreProductImagesEcommerceResponse.load(response.body))
             [parsed_response, response]
           else
             error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-            raise error_class.new(response.body, code: code)
+            raise error_class.new(response.body, code: code, headers: response.to_hash)
           end
         end
       end
@@ -2004,10 +2084,10 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Ecommerce::Types::CreateStoreProductImageEcommerceResponse.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Ecommerce::Types::CreateStoreProductImageEcommerceResponse.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -2054,10 +2134,10 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Ecommerce::Types::GetStoreProductImageEcommerceResponse.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Ecommerce::Types::GetStoreProductImageEcommerceResponse.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -2099,7 +2179,7 @@ module Mailchimp
         return if code.between?(200, 299)
 
         error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-        raise error_class.new(response.body, code: code)
+        raise error_class.new(response.body, code: code, headers: response.to_hash)
       end
 
       # Update a product image.
@@ -2143,14 +2223,21 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Ecommerce::Types::UpdateStoreProductImageEcommerceResponse.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Ecommerce::Types::UpdateStoreProductImageEcommerceResponse.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
       # Get information about a product's variants.
+      #
+      # Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::ECommerceProductVariant`
+      # in the `variants` field of every page, requesting pages as they are needed. Call `pages` on it to get each page
+      # as a `Mailchimp::Ecommerce::Types::ListStoreProductVariantsEcommerceResponse`, including its other fields.
+      #
+      # No request is sent by this call. The first page is requested when you start iterating (or call
+      # `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
       #
       # @param request_options [Hash]
       # @param params [Hash]
@@ -2172,7 +2259,7 @@ module Mailchimp
       #     product_id: "product_id"
       #   )
       #
-      # @return [Mailchimp::Ecommerce::Types::ListStoreProductVariantsEcommerceResponse]
+      # @return [Mailchimp::Internal::OffsetItemIterator]
       def list_store_product_variants(request_options: {}, **params)
         params = Mailchimp::Internal::Types::Utils.normalize_keys(params)
         query_params = {}
@@ -2202,11 +2289,11 @@ module Mailchimp
           end
           code = response.code.to_i
           if code.between?(200, 299)
-            parsed_response = Mailchimp::Ecommerce::Types::ListStoreProductVariantsEcommerceResponse.load(response.body)
+            parsed_response = (response.body.to_s.empty? ? nil : Mailchimp::Ecommerce::Types::ListStoreProductVariantsEcommerceResponse.load(response.body))
             [parsed_response, response]
           else
             error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-            raise error_class.new(response.body, code: code)
+            raise error_class.new(response.body, code: code, headers: response.to_hash)
           end
         end
       end
@@ -2252,10 +2339,10 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::ECommerceProductVariant.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::ECommerceProductVariant.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -2302,10 +2389,10 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::ECommerceProductVariant.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::ECommerceProductVariant.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -2350,10 +2437,10 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::ECommerceProductVariant.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::ECommerceProductVariant.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -2395,7 +2482,7 @@ module Mailchimp
         return if code.between?(200, 299)
 
         error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-        raise error_class.new(response.body, code: code)
+        raise error_class.new(response.body, code: code, headers: response.to_hash)
       end
 
       # Update a product variant.
@@ -2439,14 +2526,21 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::ECommerceProductVariant.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::ECommerceProductVariant.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
       # Get information about a store's promo rules.
+      #
+      # Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::ECommercePromoRule` in
+      # the `promo_rules` field of every page, requesting pages as they are needed. Call `pages` on it to get each page
+      # as a `Mailchimp::Ecommerce::Types::ListStorePromoRulesEcommerceResponse`, including its other fields.
+      #
+      # No request is sent by this call. The first page is requested when you start iterating (or call
+      # `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
       #
       # @param request_options [Hash]
       # @param params [Hash]
@@ -2464,7 +2558,7 @@ module Mailchimp
       # @example
       #   client.ecommerce.list_store_promo_rules(store_id: "store_id")
       #
-      # @return [Mailchimp::Ecommerce::Types::ListStorePromoRulesEcommerceResponse]
+      # @return [Mailchimp::Internal::OffsetItemIterator]
       def list_store_promo_rules(request_options: {}, **params)
         params = Mailchimp::Internal::Types::Utils.normalize_keys(params)
         query_params = {}
@@ -2494,11 +2588,11 @@ module Mailchimp
           end
           code = response.code.to_i
           if code.between?(200, 299)
-            parsed_response = Mailchimp::Ecommerce::Types::ListStorePromoRulesEcommerceResponse.load(response.body)
+            parsed_response = (response.body.to_s.empty? ? nil : Mailchimp::Ecommerce::Types::ListStorePromoRulesEcommerceResponse.load(response.body))
             [parsed_response, response]
           else
             error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-            raise error_class.new(response.body, code: code)
+            raise error_class.new(response.body, code: code, headers: response.to_hash)
           end
         end
       end
@@ -2545,10 +2639,10 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::ECommercePromoRule.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::ECommercePromoRule.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -2593,10 +2687,10 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::ECommercePromoRule.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::ECommercePromoRule.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -2636,7 +2730,7 @@ module Mailchimp
         return if code.between?(200, 299)
 
         error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-        raise error_class.new(response.body, code: code)
+        raise error_class.new(response.body, code: code, headers: response.to_hash)
       end
 
       # Update a promo rule.
@@ -2678,14 +2772,21 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::ECommercePromoRule.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::ECommercePromoRule.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
       # Get information about a store's promo codes.
+      #
+      # Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::ECommercePromoCode` in
+      # the `promo_codes` field of every page, requesting pages as they are needed. Call `pages` on it to get each page
+      # as a `Mailchimp::Ecommerce::Types::ListStorePromoRulePromoCodesEcommerceResponse`, including its other fields.
+      #
+      # No request is sent by this call. The first page is requested when you start iterating (or call
+      # `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
       #
       # @param request_options [Hash]
       # @param params [Hash]
@@ -2707,7 +2808,7 @@ module Mailchimp
       #     promo_rule_id: "promo_rule_id"
       #   )
       #
-      # @return [Mailchimp::Ecommerce::Types::ListStorePromoRulePromoCodesEcommerceResponse]
+      # @return [Mailchimp::Internal::OffsetItemIterator]
       def list_store_promo_rule_promo_codes(request_options: {}, **params)
         params = Mailchimp::Internal::Types::Utils.normalize_keys(params)
         query_params = {}
@@ -2737,11 +2838,11 @@ module Mailchimp
           end
           code = response.code.to_i
           if code.between?(200, 299)
-            parsed_response = Mailchimp::Ecommerce::Types::ListStorePromoRulePromoCodesEcommerceResponse.load(response.body)
+            parsed_response = (response.body.to_s.empty? ? nil : Mailchimp::Ecommerce::Types::ListStorePromoRulePromoCodesEcommerceResponse.load(response.body))
             [parsed_response, response]
           else
             error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-            raise error_class.new(response.body, code: code)
+            raise error_class.new(response.body, code: code, headers: response.to_hash)
           end
         end
       end
@@ -2788,10 +2889,10 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::ECommercePromoCode.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::ECommercePromoCode.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -2838,10 +2939,10 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::ECommercePromoCode.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::ECommercePromoCode.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -2883,7 +2984,7 @@ module Mailchimp
         return if code.between?(200, 299)
 
         error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-        raise error_class.new(response.body, code: code)
+        raise error_class.new(response.body, code: code, headers: response.to_hash)
       end
 
       # Update a promo code.
@@ -2927,10 +3028,10 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::ECommercePromoCode.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::ECommercePromoCode.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
     end

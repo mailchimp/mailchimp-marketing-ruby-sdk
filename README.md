@@ -1,6 +1,5 @@
 # Mailchimp Ruby Library
 
-[![fern shield](https://img.shields.io/badge/%F0%9F%8C%BF-Built%20with%20Fern-brightgreen)](https://buildwithfern.com?utm_source=github&utm_medium=github&utm_campaign=readme&utm_source=https%3A%2F%2Fgithub.com%2Fmailchimp%2Fmailchimp-marketing-ruby-sdk)
 
 The Mailchimp Ruby library provides convenient access to the Mailchimp APIs from Ruby.
 
@@ -9,12 +8,14 @@ The Mailchimp Ruby library provides convenient access to the Mailchimp APIs from
 - [Reference](#reference)
 - [Usage](#usage)
 - [Environments](#environments)
+- [Pagination](#pagination)
 - [Errors](#errors)
 - [Advanced](#advanced)
   - [Retries](#retries)
   - [Timeouts](#timeouts)
   - [Additional Headers](#additional-headers)
   - [Additional Query Parameters](#additional-query-parameters)
+  - [Additional Body Properties](#additional-body-properties)
 - [Contributing](#contributing)
 
 ## Reference
@@ -54,6 +55,35 @@ client = Mailchimp::Client.new(
 )
 ```
 
+## Pagination
+
+List endpoints are paginated. A paginated method returns an iterator, not the response object: loop over it to get the items of every page, or call `pages` on it to get each page's full response, including fields besides the items. Each page is requested when it is needed, and an API error is raised where that request is sent.
+
+```ruby
+require "mailchimp"
+
+# The method returns an iterator over the items of every page. No request is sent until you start
+# iterating, so API errors are raised by the loop.
+items = client.account_exports.list(
+    ...
+)
+items.each do |item|
+    puts "Got item: #{item}"
+end
+
+# Call `load_first_page` to send the first request now, so an API error for it is raised here.
+items = client.account_exports.list(
+    ...
+).load_first_page
+
+# Call `pages` to get each page's full response, including fields besides `exports`.
+client.account_exports.list(
+    ...
+).pages.each do |page|
+    puts "Got page: #{page.exports}"
+end
+```
+
 ## Errors
 
 Failed API calls will raise errors that can be rescued from granularly.
@@ -69,6 +99,8 @@ begin
     result = client.account_exports.create
 rescue Mailchimp::Errors::TimeoutError
     puts "API didn't respond before our timeout elapsed"
+rescue Mailchimp::Errors::ConnectionError => e
+    puts "Could not reach the API (connection refused, reset, DNS or TLS failure): #{e.message}"
 rescue Mailchimp::Errors::ServiceUnavailableError
     puts "API returned status 503, is probably overloaded, try again later"
 rescue Mailchimp::Errors::ServerError
@@ -91,12 +123,12 @@ A request is deemed retryable when any of the following HTTP status codes is ret
 
 - [408](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/408) (Timeout)
 - [429](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429) (Too Many Requests)
-- [5XX](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status#server_error_responses) (Internal Server Error)
+- [500](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/500) (Internal Server Error)
+- [502](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/502) (Bad Gateway)
+- [503](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/503) (Service Unavailable)
+- [504](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/504) (Gateway Timeout)
+- 521, 522, 524 (Cloudflare origin errors)
 
-The `retryStatusCodes` configuration controls which [5XX](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status#server_error_responses) status codes are retried:
-
-- `legacy` (default): Retries `408`, `429`, `500`, `502`, `503`, `504`, `521`, `522`, `524`
-- `recommended`: Retries `408`, `429`, `502`, `503`, `504` only (excludes `500 Internal Server Error` to avoid retrying non-idempotent failures)
 
 Use the `max_retries` option to configure this behavior.
 
@@ -116,9 +148,16 @@ The SDK defaults to a 60 second timeout. Use the `timeout` option to configure t
 ```ruby
 require "mailchimp"
 
+# Set the default timeout (in seconds) for every request made by the client.
+client = Mailchimp::Client.new(
+    base_url: "https://example.com",
+    timeout: 30
+)
+
+# Override the timeout for an individual request.
 response = client.account_exports.create(
     ...,
-    timeout: 30  # 30 second timeout
+    request_options: { timeout_in_seconds: 10 }
 )
 ```
 
@@ -151,6 +190,25 @@ response = client.account_exports.create(
     request_options: {
         additional_query_parameters: {
             "custom_param" => "custom-value"
+        }
+    }
+)
+```
+
+### Additional Body Properties
+
+If you would like to send additional body properties as part of the request, use the `additional_body_parameters` request option.
+Properties are merged into the serialized request body using their API (wire-format) names and override any field the SDK sets with the same name. If the endpoint has no body, one is created from these properties, except for GET and HEAD requests, which are always sent without a body (the properties are ignored).
+This applies to JSON and form-urlencoded requests; it is not applied to multipart (file upload) requests.
+
+```ruby
+require "mailchimp"
+
+response = client.account_exports.create(
+    ...,
+    request_options: {
+        additional_body_parameters: {
+            "custom_field" => "custom-value"
         }
     }
 )

@@ -1,0 +1,40 @@
+# DO NOT EDIT MANUALLY - Managed by Fern Replay
+version: "1.0"
+generations:
+  - commit_sha: 57a6f4fe18e1432f9e22fdf421418080e2dd7737
+    tree_hash: 24dfb65fb0513a47ca29e69c8074d2c293f26937
+    timestamp: 2026-09-10T18:10:44.270Z
+    cli_version: unknown
+    generator_versions: {}
+  - commit_sha: 376c422579b49477492f1e401087956b9fe47633
+    tree_hash: 3c453bfd56dc193dff63c6fe64982356513e4a67
+    timestamp: 2026-09-10T18:10:44.554Z
+    cli_version: unknown
+    generator_versions:
+      fernapi/fern-ruby-sdk: 1.24.0
+  - commit_sha: e3be7ab1af36ae7ccaf35aea0ae04ed9b78db0a3
+    tree_hash: f64f1176b9aea346da155250e20f26f5c64bec90
+    timestamp: 2026-09-14T15:45:42.217Z
+    cli_version: unknown
+    generator_versions:
+      fernapi/fern-ruby-sdk: 1.24.0
+  - commit_sha: a984eb1747f2e641fc269b27442cfd0ba6093ed3
+    tree_hash: 9347167f9bc3d48625c1410dcf4d8e8b572b74ea
+    timestamp: 2026-09-16T14:41:55.701Z
+    cli_version: unknown
+    generator_versions:
+      fernapi/fern-ruby-sdk: 1.24.0
+  - commit_sha: 3c16374c570a7d537e71c958158aebc3de898fb9
+    tree_hash: f2c088cb2cbe970931333925cddefa7c6b1f2ab6
+    timestamp: 2026-09-18T18:18:30.224Z
+    cli_version: unknown
+    generator_versions:
+      fernapi/fern-ruby-sdk: 1.25.0
+  - commit_sha: 81ccd260d2991f069aadd3618760791e9ac066de
+    tree_hash: 577d468c9d434eb5ad63da252d4182c817be7f28
+    timestamp: 2026-09-22T21:35:34.817Z
+    cli_version: unknown
+    generator_versions:
+      fernapi/fern-ruby-sdk: 1.26.1
+current_generation: 81ccd260d2991f069aadd3618760791e9ac066de
+patches: []

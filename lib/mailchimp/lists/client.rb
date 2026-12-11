@@ -1,5 +1,21 @@
 # frozen_string_literal: true
 
+# Copyright © 2026 Intuit Inc.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 module Mailchimp
   module Lists
     class Client
@@ -11,6 +27,13 @@ module Mailchimp
       end
 
       # Get information about all lists in the account.
+      #
+      # Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::SubscriberList` in the
+      # `lists` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a
+      # `Mailchimp::Lists::Types::ListListsResponse`, including its other fields.
+      #
+      # No request is sent by this call. The first page is requested when you start iterating (or call
+      # `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
       #
       # @param request_options [Hash]
       # @param params [Hash]
@@ -36,7 +59,7 @@ module Mailchimp
       # @example
       #   client.lists.list
       #
-      # @return [Mailchimp::Lists::Types::ListListsResponse]
+      # @return [Mailchimp::Internal::OffsetItemIterator]
       def list(request_options: {}, **params)
         params = Mailchimp::Internal::Types::Utils.normalize_keys(params)
         query_params = {}
@@ -75,11 +98,11 @@ module Mailchimp
           end
           code = response.code.to_i
           if code.between?(200, 299)
-            parsed_response = Mailchimp::Lists::Types::ListListsResponse.load(response.body)
+            parsed_response = (response.body.to_s.empty? ? nil : Mailchimp::Lists::Types::ListListsResponse.load(response.body))
             [parsed_response, response]
           else
             error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-            raise error_class.new(response.body, code: code)
+            raise error_class.new(response.body, code: code, headers: response.to_hash)
           end
         end
       end
@@ -130,10 +153,10 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::SubscriberList.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::SubscriberList.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -177,10 +200,10 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::SubscriberList.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::SubscriberList.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -229,10 +252,10 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Lists::Types::BatchSubscribeOrUnsubscribeListsResponse.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Lists::Types::BatchSubscribeOrUnsubscribeListsResponse.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -270,7 +293,7 @@ module Mailchimp
         return if code.between?(200, 299)
 
         error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-        raise error_class.new(response.body, code: code)
+        raise error_class.new(response.body, code: code, headers: response.to_hash)
       end
 
       # Update the settings for a specific list.
@@ -308,14 +331,21 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::SubscriberList.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::SubscriberList.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
       # Get all abuse reports for a specific list.
+      #
+      # Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::ListsAbuseReports` in
+      # the `abuse_reports` field of every page, requesting pages as they are needed. Call `pages` on it to get each
+      # page as a `Mailchimp::Lists::Types::ListAbuseReportsListsResponse`, including its other fields.
+      #
+      # No request is sent by this call. The first page is requested when you start iterating (or call
+      # `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
       #
       # @param request_options [Hash]
       # @param params [Hash]
@@ -333,7 +363,7 @@ module Mailchimp
       # @example
       #   client.lists.list_abuse_reports(list_id: "list_id")
       #
-      # @return [Mailchimp::Lists::Types::ListAbuseReportsListsResponse]
+      # @return [Mailchimp::Internal::OffsetItemIterator]
       def list_abuse_reports(request_options: {}, **params)
         params = Mailchimp::Internal::Types::Utils.normalize_keys(params)
         query_params = {}
@@ -363,11 +393,11 @@ module Mailchimp
           end
           code = response.code.to_i
           if code.between?(200, 299)
-            parsed_response = Mailchimp::Lists::Types::ListAbuseReportsListsResponse.load(response.body)
+            parsed_response = (response.body.to_s.empty? ? nil : Mailchimp::Lists::Types::ListAbuseReportsListsResponse.load(response.body))
             [parsed_response, response]
           else
             error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-            raise error_class.new(response.body, code: code)
+            raise error_class.new(response.body, code: code, headers: response.to_hash)
           end
         end
       end
@@ -417,15 +447,23 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::ListsAbuseReports.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::ListsAbuseReports.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
       # Get up to the previous 180 days of daily detailed aggregated activity stats for a list, not including Automation
       # activity.
+      #
+      # Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each
+      # `Mailchimp::Lists::Types::ListActivityListsResponseActivityItem` in the `activity` field of every page,
+      # requesting pages as they are needed. Call `pages` on it to get each page as a
+      # `Mailchimp::Lists::Types::ListActivityListsResponse`, including its other fields.
+      #
+      # No request is sent by this call. The first page is requested when you start iterating (or call
+      # `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
       #
       # @param request_options [Hash]
       # @param params [Hash]
@@ -443,7 +481,7 @@ module Mailchimp
       # @example
       #   client.lists.list_activity(list_id: "list_id")
       #
-      # @return [Mailchimp::Lists::Types::ListActivityListsResponse]
+      # @return [Mailchimp::Internal::OffsetItemIterator]
       def list_activity(request_options: {}, **params)
         params = Mailchimp::Internal::Types::Utils.normalize_keys(params)
         query_params = {}
@@ -473,11 +511,11 @@ module Mailchimp
           end
           code = response.code.to_i
           if code.between?(200, 299)
-            parsed_response = Mailchimp::Lists::Types::ListActivityListsResponse.load(response.body)
+            parsed_response = (response.body.to_s.empty? ? nil : Mailchimp::Lists::Types::ListActivityListsResponse.load(response.body))
             [parsed_response, response]
           else
             error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-            raise error_class.new(response.body, code: code)
+            raise error_class.new(response.body, code: code, headers: response.to_hash)
           end
         end
       end
@@ -519,14 +557,21 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Lists::Types::ListClientsListsResponse.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Lists::Types::ListClientsListsResponse.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
       # Get a month-by-month summary of a specific list's growth activity.
+      #
+      # Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::GrowthHistory` in the
+      # `history` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a
+      # `Mailchimp::Lists::Types::ListGrowthHistoryListsResponse`, including its other fields.
+      #
+      # No request is sent by this call. The first page is requested when you start iterating (or call
+      # `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
       #
       # @param request_options [Hash]
       # @param params [Hash]
@@ -546,7 +591,7 @@ module Mailchimp
       # @example
       #   client.lists.list_growth_history(list_id: "list_id")
       #
-      # @return [Mailchimp::Lists::Types::ListGrowthHistoryListsResponse]
+      # @return [Mailchimp::Internal::OffsetItemIterator]
       def list_growth_history(request_options: {}, **params)
         params = Mailchimp::Internal::Types::Utils.normalize_keys(params)
         query_params = {}
@@ -578,11 +623,11 @@ module Mailchimp
           end
           code = response.code.to_i
           if code.between?(200, 299)
-            parsed_response = Mailchimp::Lists::Types::ListGrowthHistoryListsResponse.load(response.body)
+            parsed_response = (response.body.to_s.empty? ? nil : Mailchimp::Lists::Types::ListGrowthHistoryListsResponse.load(response.body))
             [parsed_response, response]
           else
             error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-            raise error_class.new(response.body, code: code)
+            raise error_class.new(response.body, code: code, headers: response.to_hash)
           end
         end
       end
@@ -628,14 +673,21 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::GrowthHistory.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::GrowthHistory.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
       # Get information about a list's interest categories.
+      #
+      # Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::InterestCategory` in the
+      # `categories` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a
+      # `Mailchimp::Lists::Types::ListInterestCategoriesListsResponse`, including its other fields.
+      #
+      # No request is sent by this call. The first page is requested when you start iterating (or call
+      # `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
       #
       # @param request_options [Hash]
       # @param params [Hash]
@@ -656,7 +708,7 @@ module Mailchimp
       # @example
       #   client.lists.list_interest_categories(list_id: "list_id")
       #
-      # @return [Mailchimp::Lists::Types::ListInterestCategoriesListsResponse]
+      # @return [Mailchimp::Internal::OffsetItemIterator]
       def list_interest_categories(request_options: {}, **params)
         params = Mailchimp::Internal::Types::Utils.normalize_keys(params)
         query_params = {}
@@ -689,11 +741,11 @@ module Mailchimp
           end
           code = response.code.to_i
           if code.between?(200, 299)
-            parsed_response = Mailchimp::Lists::Types::ListInterestCategoriesListsResponse.load(response.body)
+            parsed_response = (response.body.to_s.empty? ? nil : Mailchimp::Lists::Types::ListInterestCategoriesListsResponse.load(response.body))
             [parsed_response, response]
           else
             error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-            raise error_class.new(response.body, code: code)
+            raise error_class.new(response.body, code: code, headers: response.to_hash)
           end
         end
       end
@@ -737,10 +789,10 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::InterestCategory.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::InterestCategory.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -785,10 +837,10 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::InterestCategory.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::InterestCategory.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -828,7 +880,7 @@ module Mailchimp
         return if code.between?(200, 299)
 
         error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-        raise error_class.new(response.body, code: code)
+        raise error_class.new(response.body, code: code, headers: response.to_hash)
       end
 
       # Update a specific interest category.
@@ -870,14 +922,21 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::InterestCategory.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::InterestCategory.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
       # Get a list of this category's interests.
+      #
+      # Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::Interest` in the
+      # `interests` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a
+      # `Mailchimp::Lists::Types::ListInterestCategoryInterestsListsResponse`, including its other fields.
+      #
+      # No request is sent by this call. The first page is requested when you start iterating (or call
+      # `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
       #
       # @param request_options [Hash]
       # @param params [Hash]
@@ -899,7 +958,7 @@ module Mailchimp
       #     interest_category_id: "interest_category_id"
       #   )
       #
-      # @return [Mailchimp::Lists::Types::ListInterestCategoryInterestsListsResponse]
+      # @return [Mailchimp::Internal::OffsetItemIterator]
       def list_interest_category_interests(request_options: {}, **params)
         params = Mailchimp::Internal::Types::Utils.normalize_keys(params)
         query_params = {}
@@ -929,11 +988,11 @@ module Mailchimp
           end
           code = response.code.to_i
           if code.between?(200, 299)
-            parsed_response = Mailchimp::Lists::Types::ListInterestCategoryInterestsListsResponse.load(response.body)
+            parsed_response = (response.body.to_s.empty? ? nil : Mailchimp::Lists::Types::ListInterestCategoryInterestsListsResponse.load(response.body))
             [parsed_response, response]
           else
             error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-            raise error_class.new(response.body, code: code)
+            raise error_class.new(response.body, code: code, headers: response.to_hash)
           end
         end
       end
@@ -978,10 +1037,10 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::Interest.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::Interest.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -1028,10 +1087,10 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::Interest.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::Interest.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -1073,7 +1132,7 @@ module Mailchimp
         return if code.between?(200, 299)
 
         error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-        raise error_class.new(response.body, code: code)
+        raise error_class.new(response.body, code: code, headers: response.to_hash)
       end
 
       # Update interests or 'group names' for a specific category.
@@ -1117,10 +1176,10 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::Interest.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::Interest.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -1162,14 +1221,21 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Lists::Types::ListLocationsListsResponse.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Lists::Types::ListLocationsListsResponse.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
       # Get information about members in a specific Mailchimp list.
+      #
+      # Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::ListMembers` in the
+      # `members` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a
+      # `Mailchimp::Lists::Types::ListMembersListsResponse`, including its other fields.
+      #
+      # No request is sent by this call. The first page is requested when you start iterating (or call
+      # `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
       #
       # @param request_options [Hash]
       # @param params [Hash]
@@ -1202,7 +1268,7 @@ module Mailchimp
       # @example
       #   client.lists.list_members(list_id: "list_id")
       #
-      # @return [Mailchimp::Lists::Types::ListMembersListsResponse]
+      # @return [Mailchimp::Internal::OffsetItemIterator]
       def list_members(request_options: {}, **params)
         params = Mailchimp::Internal::Types::Utils.normalize_keys(params)
         query_params = {}
@@ -1247,11 +1313,11 @@ module Mailchimp
           end
           code = response.code.to_i
           if code.between?(200, 299)
-            parsed_response = Mailchimp::Lists::Types::ListMembersListsResponse.load(response.body)
+            parsed_response = (response.body.to_s.empty? ? nil : Mailchimp::Lists::Types::ListMembersListsResponse.load(response.body))
             [parsed_response, response]
           else
             error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-            raise error_class.new(response.body, code: code)
+            raise error_class.new(response.body, code: code, headers: response.to_hash)
           end
         end
       end
@@ -1300,10 +1366,10 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::ListMembers.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::ListMembers.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -1348,10 +1414,10 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::ListMembers.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::ListMembers.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -1400,10 +1466,10 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::ListMembers.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::ListMembers.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -1443,7 +1509,7 @@ module Mailchimp
         return if code.between?(200, 299)
 
         error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-        raise error_class.new(response.body, code: code)
+        raise error_class.new(response.body, code: code, headers: response.to_hash)
       end
 
       # Update information for a specific list member.
@@ -1490,10 +1556,10 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::ListMembers.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::ListMembers.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -1534,7 +1600,7 @@ module Mailchimp
         return if code.between?(200, 299)
 
         error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-        raise error_class.new(response.body, code: code)
+        raise error_class.new(response.body, code: code, headers: response.to_hash)
       end
 
       # Get the last 50 events of a member's activity on a specific list, including opens, clicks, and unsubscribes.
@@ -1580,14 +1646,21 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Lists::Types::ListMemberActivityListsResponse.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Lists::Types::ListMemberActivityListsResponse.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
       # Get a member's activity on a specific list, including opens, clicks, and unsubscribes.
+      #
+      # Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Object` in the `activity` field of every
+      # page, requesting pages as they are needed. Call `pages` on it to get each page as a
+      # `Mailchimp::Lists::Types::ListMemberActivityFeedListsResponse`, including its other fields.
+      #
+      # No request is sent by this call. The first page is requested when you start iterating (or call
+      # `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
       #
       # @param request_options [Hash]
       # @param params [Hash]
@@ -1610,7 +1683,7 @@ module Mailchimp
       #     subscriber_hash: "subscriber_hash"
       #   )
       #
-      # @return [Mailchimp::Lists::Types::ListMemberActivityFeedListsResponse]
+      # @return [Mailchimp::Internal::OffsetItemIterator]
       def list_member_activity_feed(request_options: {}, **params)
         params = Mailchimp::Internal::Types::Utils.normalize_keys(params)
         query_params = {}
@@ -1641,16 +1714,24 @@ module Mailchimp
           end
           code = response.code.to_i
           if code.between?(200, 299)
-            parsed_response = Mailchimp::Lists::Types::ListMemberActivityFeedListsResponse.load(response.body)
+            parsed_response = (response.body.to_s.empty? ? nil : Mailchimp::Lists::Types::ListMemberActivityFeedListsResponse.load(response.body))
             [parsed_response, response]
           else
             error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-            raise error_class.new(response.body, code: code)
+            raise error_class.new(response.body, code: code, headers: response.to_hash)
           end
         end
       end
 
       # Get events for a contact.
+      #
+      # Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each
+      # `Mailchimp::Lists::Types::ListMemberEventsListsResponseEventsItem` in the `events` field of every page,
+      # requesting pages as they are needed. Call `pages` on it to get each page as a
+      # `Mailchimp::Lists::Types::ListMemberEventsListsResponse`, including its other fields.
+      #
+      # No request is sent by this call. The first page is requested when you start iterating (or call
+      # `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
       #
       # @param request_options [Hash]
       # @param params [Hash]
@@ -1672,7 +1753,7 @@ module Mailchimp
       #     subscriber_hash: "subscriber_hash"
       #   )
       #
-      # @return [Mailchimp::Lists::Types::ListMemberEventsListsResponse]
+      # @return [Mailchimp::Internal::OffsetItemIterator]
       def list_member_events(request_options: {}, **params)
         params = Mailchimp::Internal::Types::Utils.normalize_keys(params)
         query_params = {}
@@ -1702,11 +1783,11 @@ module Mailchimp
           end
           code = response.code.to_i
           if code.between?(200, 299)
-            parsed_response = Mailchimp::Lists::Types::ListMemberEventsListsResponse.load(response.body)
+            parsed_response = (response.body.to_s.empty? ? nil : Mailchimp::Lists::Types::ListMemberEventsListsResponse.load(response.body))
             [parsed_response, response]
           else
             error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-            raise error_class.new(response.body, code: code)
+            raise error_class.new(response.body, code: code, headers: response.to_hash)
           end
         end
       end
@@ -1753,7 +1834,7 @@ module Mailchimp
         return if code.between?(200, 299)
 
         error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-        raise error_class.new(response.body, code: code)
+        raise error_class.new(response.body, code: code, headers: response.to_hash)
       end
 
       # Get the last 50 Goal events for a member on a specific list.
@@ -1797,14 +1878,21 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Lists::Types::ListMemberGoalsListsResponse.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Lists::Types::ListMemberGoalsListsResponse.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
       # Get recent notes for a specific list member.
+      #
+      # Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::MemberNotes` in the
+      # `notes` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a
+      # `Mailchimp::Lists::Types::ListMemberNotesListsResponse`, including its other fields.
+      #
+      # No request is sent by this call. The first page is requested when you start iterating (or call
+      # `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
       #
       # @param request_options [Hash]
       # @param params [Hash]
@@ -1828,7 +1916,7 @@ module Mailchimp
       #     subscriber_hash: "subscriber_hash"
       #   )
       #
-      # @return [Mailchimp::Lists::Types::ListMemberNotesListsResponse]
+      # @return [Mailchimp::Internal::OffsetItemIterator]
       def list_member_notes(request_options: {}, **params)
         params = Mailchimp::Internal::Types::Utils.normalize_keys(params)
         query_params = {}
@@ -1860,11 +1948,11 @@ module Mailchimp
           end
           code = response.code.to_i
           if code.between?(200, 299)
-            parsed_response = Mailchimp::Lists::Types::ListMemberNotesListsResponse.load(response.body)
+            parsed_response = (response.body.to_s.empty? ? nil : Mailchimp::Lists::Types::ListMemberNotesListsResponse.load(response.body))
             [parsed_response, response]
           else
             error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-            raise error_class.new(response.body, code: code)
+            raise error_class.new(response.body, code: code, headers: response.to_hash)
           end
         end
       end
@@ -1884,7 +1972,8 @@ module Mailchimp
       # @example
       #   client.lists.create_member_note(
       #     list_id: "list_id",
-      #     subscriber_hash: "subscriber_hash"
+      #     subscriber_hash: "subscriber_hash",
+      #     note: "note"
       #   )
       #
       # @return [Mailchimp::Types::MemberNotes]
@@ -1908,10 +1997,10 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::MemberNotes.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::MemberNotes.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -1958,10 +2047,10 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::MemberNotes.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::MemberNotes.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -2003,7 +2092,7 @@ module Mailchimp
         return if code.between?(200, 299)
 
         error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-        raise error_class.new(response.body, code: code)
+        raise error_class.new(response.body, code: code, headers: response.to_hash)
       end
 
       # Update a specific note for a specific list member.
@@ -2047,14 +2136,22 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::MemberNotes.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::MemberNotes.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
       # Get the tags on a list member.
+      #
+      # Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each
+      # `Mailchimp::Lists::Types::ListMemberTagsListsResponseTagsItem` in the `tags` field of every page, requesting
+      # pages as they are needed. Call `pages` on it to get each page as a
+      # `Mailchimp::Lists::Types::ListMemberTagsListsResponse`, including its other fields.
+      #
+      # No request is sent by this call. The first page is requested when you start iterating (or call
+      # `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
       #
       # @param request_options [Hash]
       # @param params [Hash]
@@ -2076,7 +2173,7 @@ module Mailchimp
       #     subscriber_hash: "subscriber_hash"
       #   )
       #
-      # @return [Mailchimp::Lists::Types::ListMemberTagsListsResponse]
+      # @return [Mailchimp::Internal::OffsetItemIterator]
       def list_member_tags(request_options: {}, **params)
         params = Mailchimp::Internal::Types::Utils.normalize_keys(params)
         query_params = {}
@@ -2106,11 +2203,11 @@ module Mailchimp
           end
           code = response.code.to_i
           if code.between?(200, 299)
-            parsed_response = Mailchimp::Lists::Types::ListMemberTagsListsResponse.load(response.body)
+            parsed_response = (response.body.to_s.empty? ? nil : Mailchimp::Lists::Types::ListMemberTagsListsResponse.load(response.body))
             [parsed_response, response]
           else
             error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-            raise error_class.new(response.body, code: code)
+            raise error_class.new(response.body, code: code, headers: response.to_hash)
           end
         end
       end
@@ -2161,10 +2258,17 @@ module Mailchimp
         return if code.between?(200, 299)
 
         error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-        raise error_class.new(response.body, code: code)
+        raise error_class.new(response.body, code: code, headers: response.to_hash)
       end
 
       # Get a list of all merge fields for an audience.
+      #
+      # Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::MergeField` in the
+      # `merge_fields` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as
+      # a `Mailchimp::Lists::Types::ListMergeFieldsListsResponse`, including its other fields.
+      #
+      # No request is sent by this call. The first page is requested when you start iterating (or call
+      # `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
       #
       # @param request_options [Hash]
       # @param params [Hash]
@@ -2184,7 +2288,7 @@ module Mailchimp
       # @example
       #   client.lists.list_merge_fields(list_id: "list_id")
       #
-      # @return [Mailchimp::Lists::Types::ListMergeFieldsListsResponse]
+      # @return [Mailchimp::Internal::OffsetItemIterator]
       def list_merge_fields(request_options: {}, **params)
         params = Mailchimp::Internal::Types::Utils.normalize_keys(params)
         query_params = {}
@@ -2216,11 +2320,11 @@ module Mailchimp
           end
           code = response.code.to_i
           if code.between?(200, 299)
-            parsed_response = Mailchimp::Lists::Types::ListMergeFieldsListsResponse.load(response.body)
+            parsed_response = (response.body.to_s.empty? ? nil : Mailchimp::Lists::Types::ListMergeFieldsListsResponse.load(response.body))
             [parsed_response, response]
           else
             error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-            raise error_class.new(response.body, code: code)
+            raise error_class.new(response.body, code: code, headers: response.to_hash)
           end
         end
       end
@@ -2264,10 +2368,10 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::MergeField.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::MergeField.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -2312,10 +2416,10 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::MergeField.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::MergeField.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -2355,7 +2459,7 @@ module Mailchimp
         return if code.between?(200, 299)
 
         error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-        raise error_class.new(response.body, code: code)
+        raise error_class.new(response.body, code: code, headers: response.to_hash)
       end
 
       # Update a specific merge field.
@@ -2397,14 +2501,21 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::MergeField.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::MergeField.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
       # Get information about all available segments for a specific list.
+      #
+      # Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::List` in the `segments`
+      # field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a
+      # `Mailchimp::Lists::Types::ListSegmentsListsResponse`, including its other fields.
+      #
+      # No request is sent by this call. The first page is requested when you start iterating (or call
+      # `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
       #
       # @param request_options [Hash]
       # @param params [Hash]
@@ -2431,7 +2542,7 @@ module Mailchimp
       # @example
       #   client.lists.list_segments(list_id: "list_id")
       #
-      # @return [Mailchimp::Lists::Types::ListSegmentsListsResponse]
+      # @return [Mailchimp::Internal::OffsetItemIterator]
       def list_segments(request_options: {}, **params)
         params = Mailchimp::Internal::Types::Utils.normalize_keys(params)
         query_params = {}
@@ -2470,11 +2581,11 @@ module Mailchimp
           end
           code = response.code.to_i
           if code.between?(200, 299)
-            parsed_response = Mailchimp::Lists::Types::ListSegmentsListsResponse.load(response.body)
+            parsed_response = (response.body.to_s.empty? ? nil : Mailchimp::Lists::Types::ListSegmentsListsResponse.load(response.body))
             [parsed_response, response]
           else
             error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-            raise error_class.new(response.body, code: code)
+            raise error_class.new(response.body, code: code, headers: response.to_hash)
           end
         end
       end
@@ -2517,10 +2628,10 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::List.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::List.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -2571,10 +2682,10 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::List.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::List.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -2617,10 +2728,10 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Lists::Types::BatchAddOrRemoveMembersListsResponse.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Lists::Types::BatchAddOrRemoveMembersListsResponse.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -2660,7 +2771,7 @@ module Mailchimp
         return if code.between?(200, 299)
 
         error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-        raise error_class.new(response.body, code: code)
+        raise error_class.new(response.body, code: code, headers: response.to_hash)
       end
 
       # Update a specific segment in a list.
@@ -2702,14 +2813,21 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::List.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::List.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
       # Get information about members in a saved segment.
+      #
+      # Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::ListsSegmentsMembers` in
+      # the `members` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a
+      # `Mailchimp::Lists::Types::ListSegmentMembersListsResponse`, including its other fields.
+      #
+      # No request is sent by this call. The first page is requested when you start iterating (or call
+      # `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
       #
       # @param request_options [Hash]
       # @param params [Hash]
@@ -2734,7 +2852,7 @@ module Mailchimp
       #     segment_id: "segment_id"
       #   )
       #
-      # @return [Mailchimp::Lists::Types::ListSegmentMembersListsResponse]
+      # @return [Mailchimp::Internal::OffsetItemIterator]
       def list_segment_members(request_options: {}, **params)
         params = Mailchimp::Internal::Types::Utils.normalize_keys(params)
         query_params = {}
@@ -2767,11 +2885,11 @@ module Mailchimp
           end
           code = response.code.to_i
           if code.between?(200, 299)
-            parsed_response = Mailchimp::Lists::Types::ListSegmentMembersListsResponse.load(response.body)
+            parsed_response = (response.body.to_s.empty? ? nil : Mailchimp::Lists::Types::ListSegmentMembersListsResponse.load(response.body))
             [parsed_response, response]
           else
             error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-            raise error_class.new(response.body, code: code)
+            raise error_class.new(response.body, code: code, headers: response.to_hash)
           end
         end
       end
@@ -2816,10 +2934,10 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::ListsSegmentsMembers.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::ListsSegmentsMembers.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -2861,7 +2979,7 @@ module Mailchimp
         return if code.between?(200, 299)
 
         error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-        raise error_class.new(response.body, code: code)
+        raise error_class.new(response.body, code: code, headers: response.to_hash)
       end
 
       # Get signup forms for a specific list.
@@ -2894,10 +3012,10 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Lists::Types::ListSignupFormsListsResponse.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Lists::Types::ListSignupFormsListsResponse.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -2936,10 +3054,10 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::SignupForm.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::SignupForm.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -2972,10 +3090,12 @@ module Mailchimp
           raise Mailchimp::Errors::TimeoutError
         end
         code = response.code.to_i
-        return if code.between?(200, 299)
-
-        error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-        raise error_class.new(response.body, code: code)
+        if code.between?(200, 299)
+          (response.body.to_s.empty? ? nil : JSON.parse(response.body, symbolize_names: true))
+        else
+          error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
+        end
       end
 
       # Create a draft survey for an audience.
@@ -3012,10 +3132,12 @@ module Mailchimp
           raise Mailchimp::Errors::TimeoutError
         end
         code = response.code.to_i
-        return if code.between?(200, 299)
-
-        error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-        raise error_class.new(response.body, code: code)
+        if code.between?(200, 299)
+          (response.body.to_s.empty? ? nil : JSON.parse(response.body, symbolize_names: true))
+        else
+          error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
+        end
       end
 
       # Get details about a specific survey.
@@ -3051,10 +3173,12 @@ module Mailchimp
           raise Mailchimp::Errors::TimeoutError
         end
         code = response.code.to_i
-        return if code.between?(200, 299)
-
-        error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-        raise error_class.new(response.body, code: code)
+        if code.between?(200, 299)
+          (response.body.to_s.empty? ? nil : JSON.parse(response.body, symbolize_names: true))
+        else
+          error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
+        end
       end
 
       # Delete a survey.
@@ -3093,7 +3217,7 @@ module Mailchimp
         return if code.between?(200, 299)
 
         error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-        raise error_class.new(response.body, code: code)
+        raise error_class.new(response.body, code: code, headers: response.to_hash)
       end
 
       # Update a survey. When sections is provided, send the complete section list in display order. Any existing
@@ -3135,10 +3259,12 @@ module Mailchimp
           raise Mailchimp::Errors::TimeoutError
         end
         code = response.code.to_i
-        return if code.between?(200, 299)
-
-        error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-        raise error_class.new(response.body, code: code)
+        if code.between?(200, 299)
+          (response.body.to_s.empty? ? nil : JSON.parse(response.body, symbolize_names: true))
+        else
+          error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
+        end
       end
 
       # Replicate a survey.
@@ -3179,10 +3305,12 @@ module Mailchimp
           raise Mailchimp::Errors::TimeoutError
         end
         code = response.code.to_i
-        return if code.between?(200, 299)
-
-        error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-        raise error_class.new(response.body, code: code)
+        if code.between?(200, 299)
+          (response.body.to_s.empty? ? nil : JSON.parse(response.body, symbolize_names: true))
+        else
+          error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
+        end
       end
 
       # Search for tags on a list by name. If no name is provided, will return all tags on the list.
@@ -3220,10 +3348,10 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Lists::Types::ListTagSearchListsResponse.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Lists::Types::ListTagSearchListsResponse.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -3257,10 +3385,10 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Lists::Types::ListWebhooksListsResponse.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Lists::Types::ListWebhooksListsResponse.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -3278,7 +3406,7 @@ module Mailchimp
       # @example
       #   client.lists.create_webhook(list_id: "list_id")
       #
-      # @return [Mailchimp::Types::ListWebhooks]
+      # @return [Mailchimp::Lists::Types::CreateWebhookListsResponse]
       def create_webhook(request_options: {}, **params)
         params = Mailchimp::Internal::Types::Utils.normalize_keys(params)
         path_param_names = %i[list_id]
@@ -3298,10 +3426,10 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::ListWebhooks.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Lists::Types::CreateWebhookListsResponse.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -3339,10 +3467,10 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::ListWebhooks.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::ListWebhooks.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -3382,7 +3510,7 @@ module Mailchimp
         return if code.between?(200, 299)
 
         error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-        raise error_class.new(response.body, code: code)
+        raise error_class.new(response.body, code: code, headers: response.to_hash)
       end
 
       # Update the settings for an existing webhook.
@@ -3423,10 +3551,10 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::ListWebhooks.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::ListWebhooks.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
     end

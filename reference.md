@@ -71,7 +71,7 @@ client.root.list
 </details>
 
 ## AccountExports
-<details><summary><code>client.account_exports.<a href="/lib/mailchimp/account_exports/client.rb">list</a>() -> Mailchimp::AccountExports::Types::ListAccountExportsResponse</code></summary>
+<details><summary><code>client.account_exports.<a href="/lib/mailchimp/account_exports/client.rb">list</a>() -> Mailchimp::Internal::OffsetItemIterator</code></summary>
 <dl>
 <dd>
 
@@ -84,6 +84,10 @@ client.root.list
 <dd>
 
 Get a list of account exports for a given account.
+
+Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::AccountExports::Types::ListAccountExportsResponseExportsItem` in the `exports` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a `Mailchimp::AccountExports::Types::ListAccountExportsResponse`, including its other fields.
+
+No request is sent by this call. The first page is requested when you start iterating (or call `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
 </dd>
 </dl>
 </dd>
@@ -360,7 +364,7 @@ client.activity_feed.list
 </dl>
 </details>
 
-<details><summary><code>client.activity_feed.<a href="/lib/mailchimp/activity_feed/client.rb">list_chimp_chatter</a>() -> Mailchimp::ActivityFeed::Types::ListChimpChatterActivityFeedResponse</code></summary>
+<details><summary><code>client.activity_feed.<a href="/lib/mailchimp/activity_feed/client.rb">list_chimp_chatter</a>() -> Mailchimp::Internal::OffsetItemIterator</code></summary>
 <dl>
 <dd>
 
@@ -373,6 +377,10 @@ client.activity_feed.list
 <dd>
 
 Return the Chimp Chatter for this account ordered by most recent.
+
+Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::ActivityFeed::Types::ListChimpChatterActivityFeedResponseChimpChatterItem` in the `chimp_chatter` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a `Mailchimp::ActivityFeed::Types::ListChimpChatterActivityFeedResponse`, including its other fields.
+
+No request is sent by this call. The first page is requested when you start iterating (or call `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
 </dd>
 </dl>
 </dd>
@@ -430,8 +438,1450 @@ client.activity_feed.list_chimp_chatter
 </dl>
 </details>
 
+## Audiences
+<details><summary><code>client.audiences.<a href="/lib/mailchimp/audiences/client.rb">get_audience_contact_list</a>(audience_id:) -> Mailchimp::Audiences::Types::GetAudienceContactListResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get a list of omni-channel contacts for a given audience.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```ruby
+client.audiences.get_audience_contact_list(audience_id: "audience_id")
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**audience_id:** `String` — The unique ID for the audience.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**fields:** `String` — A comma-separated list of fields to return. Reference parameters of sub-objects with dot notation.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**exclude_fields:** `String` — A comma-separated list of fields to exclude. Reference parameters of sub-objects with dot notation.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**count:** `Integer` — The number of records to return. Default value is 10. Maximum value is 1000
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**cursor:** `String` — Paginate through a collection of records by setting the `cursor` parameter to a `next_cursor` attribute returned by a previous request. Default value fetches the first "page" of results.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**created_before:** `String` — Restricts the response to contacts created at or before the specified time (inclusive). Uses ISO 8601 format: 2025-04-23T15:41:36+00:00.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**created_since:** `String` — Restricts the response to contacts created after the specified time (exclusive). Uses ISO 8601 format: 2025-04-23T15:41:36+00:00.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**updated_before:** `String` — Restricts the response to contacts updated at or before the specified time (inclusive). Uses ISO 8601 format: 2025-04-23T15:41:36+00:00.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**updated_since:** `String` — Restricts the response to contacts updated after the specified time (exclusive). Uses ISO 8601 format: 2025-04-23T15:41:36+00:00.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**sort_field:** `Mailchimp::Audiences::Types::GetAudienceContactListRequestSortField` — Specifies the field to sort the returned contacts by.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**sort_dir:** `Mailchimp::Audiences::Types::GetAudienceContactListRequestSortDir` — Determines the order direction for sorted results.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `Mailchimp::Audiences::RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.audiences.<a href="/lib/mailchimp/audiences/client.rb">create_audience_contact</a>(audience_id:, request) -> Mailchimp::Types::AudiencesContact</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a new omni-channel contact for an audience.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```ruby
+client.audiences.create_audience_contact(audience_id: "audience_id")
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**audience_id:** `String` — The unique ID for the audience.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**merge_field_validation_mode:** `Mailchimp::Audiences::Types::CreateAudienceContactRequestMergeFieldValidationMode` — Defines how merge field validation is handled. When set to `ignore_required_checks`, the API does not raise an error if required merge fields are missing from the request. When set to `strict`, the API enforces validation and returns an error if any required merge field is not provided. If this setting is omitted, `strict` is applied by default.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**data_mode:** `Mailchimp::Audiences::Types::CreateAudienceContactRequestDataMode` — Indicates the data processing mode. In `historical` mode, contact data changes do not trigger automations, webhooks or single opt-in or double opt-in workflows. In `live` mode, such changes do trigger them.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**email_channel:** `Mailchimp::Audiences::Types::CreateAudienceContactRequestEmailChannel` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**language:** `String` — The contact's detected language.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**merge_fields:** `Internal::Types::Hash[String, Mailchimp::Audiences::Types::CreateAudienceContactRequestMergeFieldsValue]` — A dictionary of merge fields where the keys are the merge tags. See the [Merge Fields documentation](https://mailchimp.com/developer/marketing/docs/merge-fields/#structure) for more about the structure.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**sms_channel:** `Mailchimp::Audiences::Types::CreateAudienceContactRequestSmsChannel` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**tags:** `Internal::Types::Array[Mailchimp::Audiences::Types::CreateAudienceContactRequestTagsItem]` — An array of tags to add to the contact. Accepts tag name strings or objects with name and status. This operation is append-only; existing tags will be preserved, and only new tags from this array will be added.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**update_existing:** `Internal::Types::Boolean` — If a contact already exists, update them instead of returning a conflict error. When `true` and a matching contact is found (by email or phone), the existing contact is updated with the provided channel data. Defaults to `false`.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `Mailchimp::Audiences::RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.audiences.<a href="/lib/mailchimp/audiences/client.rb">get_audience_contact</a>(audience_id:, contact_id:) -> Mailchimp::Types::AudiencesContact</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Retrieve a specific omni-channel contact in an audience.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```ruby
+client.audiences.get_audience_contact(
+  audience_id: "audience_id",
+  contact_id: "contact_id"
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**audience_id:** `String` — The unique ID for the audience.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**contact_id:** `String` — A unique identifier for the contact, which can be a Mailchimp contact ID or a channel hash. A channel hash must follow the format email:[md5_hash] (where the hash is the MD5 of the lowercased email address) or sms:[sha256_hash] (where the hash is the SHA256 of the E.164-formatted phone number).
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**fields:** `String` — A comma-separated list of fields to return. Reference parameters of sub-objects with dot notation.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**exclude_fields:** `String` — A comma-separated list of fields to exclude. Reference parameters of sub-objects with dot notation.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `Mailchimp::Audiences::RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.audiences.<a href="/lib/mailchimp/audiences/client.rb">delete_audience_contact</a>(audience_id:, contact_id:) -> </code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Deletes a contact from the specified audience. This action is permanent and cannot be undone. Before calling this endpoint, you are responsible for exporting any contact or audience data you may need to retain. A successful request returns 204 No Content with an empty body. This endpoint removes the contact from the audience but is not designed to address data subject erasure requests, and the contact can be added or imported again later. If you need to permanently delete a contact's personal data and prevent the contact from being re-imported, use Delete list member (POST /3.0/lists/{list_id}/members/{subscriber_hash}/actions/delete-permanent).
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```ruby
+client.audiences.delete_audience_contact(
+  audience_id: "audience_id",
+  contact_id: "contact_id"
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**audience_id:** `String` — The unique ID for the audience.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**contact_id:** `String` — A unique identifier for the contact, which can be a Mailchimp contact ID or a channel hash. A channel hash must follow the format email:[md5_hash] (where the hash is the MD5 of the lowercased email address) or sms:[sha256_hash] (where the hash is the SHA256 of the E.164-formatted phone number).
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `Mailchimp::Audiences::RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.audiences.<a href="/lib/mailchimp/audiences/client.rb">patch_audience_contact</a>(audience_id:, contact_id:, request) -> Mailchimp::Types::AudiencesContact</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Update an existing omni-channel contact.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```ruby
+client.audiences.patch_audience_contact(
+  audience_id: "audience_id",
+  contact_id: "contact_id"
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**audience_id:** `String` — The unique ID for the audience.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**contact_id:** `String` — The unique id for the contact.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**merge_field_validation_mode:** `Mailchimp::Audiences::Types::PatchAudienceContactRequestMergeFieldValidationMode` — Defines how merge field validation is handled. When set to `ignore_required_checks`, the API does not raise an error if required merge fields are missing from the request. When set to `strict`, the API enforces validation and returns an error if any required merge field is not provided. If this setting is omitted, `strict` is applied by default.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**data_mode:** `Mailchimp::Audiences::Types::PatchAudienceContactRequestDataMode` — Indicates the data processing mode. In `historical` mode, contact data changes do not trigger automations, webhooks or single opt-in or double opt-in workflows. In `live` mode, such changes do trigger them.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**email_channel:** `Mailchimp::Audiences::Types::PatchAudienceContactRequestEmailChannel` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**language:** `String` — The contact's detected language.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**merge_fields:** `Internal::Types::Hash[String, Mailchimp::Audiences::Types::PatchAudienceContactRequestMergeFieldsValue]` — A dictionary of merge fields where the keys are the merge tags. See the [Merge Fields documentation](https://mailchimp.com/developer/marketing/docs/merge-fields/#structure) for more about the structure.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**sms_channel:** `Mailchimp::Audiences::Types::PatchAudienceContactRequestSmsChannel` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**tags:** `Internal::Types::Array[Mailchimp::Audiences::Types::PatchAudienceContactRequestTagsItem]` — An array of tags to add to the contact. Accepts tag name strings or objects with name and status. This operation is append-only; existing tags will be preserved, and only new tags from this array will be added.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `Mailchimp::Audiences::RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.audiences.<a href="/lib/mailchimp/audiences/client.rb">post_audiences_contacts_actions_archive</a>(audience_id:, contact_id:) -> </code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Archives a Contact.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```ruby
+client.audiences.post_audiences_contacts_actions_archive(
+  audience_id: "audience_id",
+  contact_id: "contact_id"
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**audience_id:** `String` — The unique ID for the audience.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**contact_id:** `String` — The unique id for the contact.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `Mailchimp::Audiences::RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.audiences.<a href="/lib/mailchimp/audiences/client.rb">post_audiences_contacts_actions_forget</a>(audience_id:, contact_id:) -> </code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Forgets a Contact.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```ruby
+client.audiences.post_audiences_contacts_actions_forget(
+  audience_id: "audience_id",
+  contact_id: "contact_id"
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**audience_id:** `String` — The unique ID for the audience.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**contact_id:** `String` — The unique id for the contact.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `Mailchimp::Audiences::RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## Segments
+<details><summary><code>client.segments.<a href="/lib/mailchimp/segments/client.rb">get_segment_list</a>() -> Mailchimp::Segments::Types::GetSegmentListResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get the segments of a list. The response contains only metadata. It includes advanced segments and read-only segments that other Mailchimp tools made, for example Google Analytics segments and segments from the AI segment builder. The `read_only` property of each segment shows if you can update it.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```ruby
+client.segments.get_segment_list(list_id: "list_id")
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**fields:** `String` — A comma-separated list of fields to return. Reference parameters of sub-objects with dot notation.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**exclude_fields:** `String` — A comma-separated list of fields to exclude. Reference parameters of sub-objects with dot notation.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**count:** `Integer` — The number of segments to return. The default is 10. Use a whole number from 1 to 1000. If you use a different value, the API returns a 400 error. The API does not change the value.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**cursor:** `String` — To get the next page of segments, set `cursor` to the `next_cursor` value from the previous response. Do not make or change a cursor value. If you do, pagination can stop without notice. To get the first page, do not include `cursor`. If a response does not contain `next_cursor`, there are no more pages. If segments are created or deleted while you get the pages, the response can skip or repeat a segment.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**list_id:** `String` — The unique ID of the list to get segments from.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**sort_field:** `Mailchimp::Segments::Types::GetSegmentListRequestSortField` — The field to sort the segments by.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**sort_dir:** `Mailchimp::Segments::Types::GetSegmentListRequestSortDir` — The sort direction. The default is DESC. Use ASC or DESC. The value is not case-sensitive. If you use a different value, the API returns a 400 error.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `Mailchimp::Segments::RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.segments.<a href="/lib/mailchimp/segments/client.rb">create_segment</a>(request) -> Mailchimp::Segments::Types::CreateSegmentResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create an advanced segment from a segment definition. The account's plan must include advanced segmentation. If it does not, the API returns a 403 error.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```ruby
+client.segments.create_segment(
+  definition: {
+    conditions: [{
+      field: "merge0",
+      op: "contains",
+      value: ["yahoo.com"]
+    }],
+    contacts: {
+      email: {
+        marketing: [{
+          sendable: true
+        }]
+      }
+    },
+    match: "all",
+    schema_version: 2
+  },
+  list_id: "a1b2c3d4e5",
+  name: "Example Segment"
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**definition:** `Mailchimp::Types::SegmentDefinition` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**list_id:** `String` — The unique ID of the list that contains the segment.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**name:** `String` — The name of the segment.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `Mailchimp::Segments::RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.segments.<a href="/lib/mailchimp/segments/client.rb">get_segment</a>(segment_id:) -> Mailchimp::Segments::Types::GetSegmentResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get the metadata of a segment. If the segment is not read-only, the response also contains its definition. Read-only segments do not have a definition.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```ruby
+client.segments.get_segment(segment_id: "segment_id")
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**segment_id:** `String` — The unique id for the segment.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**fields:** `String` — A comma-separated list of fields to return. Reference parameters of sub-objects with dot notation.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**exclude_fields:** `String` — A comma-separated list of fields to exclude. Reference parameters of sub-objects with dot notation.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `Mailchimp::Segments::RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.segments.<a href="/lib/mailchimp/segments/client.rb">delete_segment</a>(segment_id:) -> </code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete an advanced segment. You cannot delete a read-only segment.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```ruby
+client.segments.delete_segment(segment_id: "segment_id")
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**segment_id:** `String` — The unique id for the segment.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `Mailchimp::Segments::RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.segments.<a href="/lib/mailchimp/segments/client.rb">update_segment</a>(segment_id:, request) -> Mailchimp::Segments::Types::UpdateSegmentResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Update the name, the definition, or both of an advanced segment. You cannot update a read-only segment. The account's plan must include advanced segmentation. If it does not, the API returns a 403 error. You cannot change `list_id` or `read_only`. If a request includes one of them, the API returns a 400 error.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```ruby
+client.segments.update_segment(segment_id: "segment_id")
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**segment_id:** `String` — The unique id for the segment.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**definition:** `Mailchimp::Types::SegmentDefinition` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**name:** `String` — The name of the segment.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `Mailchimp::Segments::RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.segments.<a href="/lib/mailchimp/segments/client.rb">create_segment_snapshot</a>(segment_id:) -> Mailchimp::Segments::Types::CreateSegmentSnapshotResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Start a snapshot of the members of a segment. The API makes the snapshot in the background. Use Get Segment Snapshot to see its status. To snapshot an advanced segment, the account's plan must include advanced segmentation. If it does not, the API returns a 403 error. Other types of segment do not need advanced segmentation.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```ruby
+client.segments.create_segment_snapshot(segment_id: "segment_id")
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**segment_id:** `String` — The unique id for the segment.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `Mailchimp::Segments::RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.segments.<a href="/lib/mailchimp/segments/client.rb">get_segment_snapshot</a>(segment_id:, snapshot_id:) -> Mailchimp::Segments::Types::GetSegmentSnapshotResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get the status of a segment snapshot.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```ruby
+client.segments.get_segment_snapshot(
+  segment_id: "segment_id",
+  snapshot_id: "snapshot_id"
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**segment_id:** `String` — The unique id for the segment.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**snapshot_id:** `String` — The unique id for the snapshot.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `Mailchimp::Segments::RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.segments.<a href="/lib/mailchimp/segments/client.rb">get_segment_snapshot_contact_id_list</a>(segment_id:, snapshot_id:) -> Mailchimp::Segments::Types::GetSegmentSnapshotContactIDListResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get the contact IDs of the members in a segment snapshot, one page at a time.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```ruby
+client.segments.get_segment_snapshot_contact_id_list(
+  segment_id: "segment_id",
+  snapshot_id: "snapshot_id"
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**segment_id:** `String` — The unique id for the segment.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**snapshot_id:** `String` — The unique id for the snapshot.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**fields:** `String` — A comma-separated list of fields to return. Reference parameters of sub-objects with dot notation.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**exclude_fields:** `String` — A comma-separated list of fields to exclude. Reference parameters of sub-objects with dot notation.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**count:** `Integer` — The number of records to return. Default value is 10. Maximum value is 1000
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**limit:** `Integer` — The number of members to return in one page. The default is 1000. The maximum is 100000.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**cursor:** `String` — Paginate through a collection of records by setting the `cursor` parameter to a `next_cursor` attribute returned by a previous request. Default value fetches the first "page" of results.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `Mailchimp::Segments::RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.segments.<a href="/lib/mailchimp/segments/client.rb">get_segment_count</a>(segment_id:) -> Mailchimp::Segments::Types::GetSegmentCountResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get the current number of members in a segment. If there is no recent count, the API calculates a new count. The request waits until the count is complete.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```ruby
+client.segments.get_segment_count(segment_id: "segment_id")
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**segment_id:** `String` — The unique id for the segment.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `Mailchimp::Segments::RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 ## AuthorizedApps
-<details><summary><code>client.authorized_apps.<a href="/lib/mailchimp/authorized_apps/client.rb">list</a>() -> Mailchimp::AuthorizedApps::Types::ListAuthorizedAppsResponse</code></summary>
+<details><summary><code>client.authorized_apps.<a href="/lib/mailchimp/authorized_apps/client.rb">list</a>() -> Mailchimp::Internal::OffsetItemIterator</code></summary>
 <dl>
 <dd>
 
@@ -444,6 +1894,10 @@ client.activity_feed.list_chimp_chatter
 <dd>
 
 Get a list of an account's registered, connected applications.
+
+Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::AuthorizedApps::Types::ListAuthorizedAppsResponseAppsItem` in the `apps` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a `Mailchimp::AuthorizedApps::Types::ListAuthorizedAppsResponse`, including its other fields.
+
+No request is sent by this call. The first page is requested when you start iterating (or call `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
 </dd>
 </dl>
 </dd>
@@ -596,7 +2050,7 @@ client.authorized_apps.get(app_id: "app_id")
 </details>
 
 ## automations
-<details><summary><code>client.automations.<a href="/lib/mailchimp/automations/client.rb">list</a>() -> Mailchimp::Automations::Types::ListAutomationsResponse</code></summary>
+<details><summary><code>client.automations.<a href="/lib/mailchimp/automations/client.rb">list</a>() -> Mailchimp::Internal::OffsetItemIterator</code></summary>
 <dl>
 <dd>
 
@@ -609,6 +2063,10 @@ client.authorized_apps.get(app_id: "app_id")
 <dd>
 
 Get a summary of an account's classic automations.
+
+Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::AutomationWorkflow` in the `automations` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a `Mailchimp::Automations::Types::ListAutomationsResponse`, including its other fields.
+
+No request is sent by this call. The first page is requested when you start iterating (or call `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
 </dd>
 </dl>
 </dd>
@@ -1958,7 +3416,7 @@ client.automations.get_removed_subscriber(
 </details>
 
 ## BatchWebhooks
-<details><summary><code>client.batch_webhooks.<a href="/lib/mailchimp/batch_webhooks/client.rb">list</a>() -> Mailchimp::BatchWebhooks::Types::ListBatchWebhooksResponse</code></summary>
+<details><summary><code>client.batch_webhooks.<a href="/lib/mailchimp/batch_webhooks/client.rb">list</a>() -> Mailchimp::Internal::OffsetItemIterator</code></summary>
 <dl>
 <dd>
 
@@ -1971,6 +3429,10 @@ client.automations.get_removed_subscriber(
 <dd>
 
 Get all webhooks that have been configured for batches.
+
+Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::BatchWebhook` in the `webhooks` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a `Mailchimp::BatchWebhooks::Types::ListBatchWebhooksResponse`, including its other fields.
+
+No request is sent by this call. The first page is requested when you start iterating (or call `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
 </dd>
 </dl>
 </dd>
@@ -2044,7 +3506,7 @@ client.batch_webhooks.list
 </dl>
 </details>
 
-<details><summary><code>client.batch_webhooks.<a href="/lib/mailchimp/batch_webhooks/client.rb">create</a>(request) -> Mailchimp::Types::BatchWebhook</code></summary>
+<details><summary><code>client.batch_webhooks.<a href="/lib/mailchimp/batch_webhooks/client.rb">create</a>(request) -> Mailchimp::BatchWebhooks::Types::CreateBatchWebhooksResponse</code></summary>
 <dl>
 <dd>
 
@@ -2333,7 +3795,7 @@ client.batch_webhooks.update(batch_webhook_id: "batch_webhook_id")
 </details>
 
 ## batches
-<details><summary><code>client.batches.<a href="/lib/mailchimp/batches/client.rb">list</a>() -> Mailchimp::Batches::Types::ListBatchesResponse</code></summary>
+<details><summary><code>client.batches.<a href="/lib/mailchimp/batches/client.rb">list</a>() -> Mailchimp::Internal::OffsetItemIterator</code></summary>
 <dl>
 <dd>
 
@@ -2346,6 +3808,10 @@ client.batch_webhooks.update(batch_webhook_id: "batch_webhook_id")
 <dd>
 
 Get a summary of batch requests that have been made.
+
+Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::Batch` in the `batches` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a `Mailchimp::Batches::Types::ListBatchesResponse`, including its other fields.
+
+No request is sent by this call. The first page is requested when you start iterating (or call `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
 </dd>
 </dl>
 </dd>
@@ -2447,7 +3913,7 @@ Begin processing a batch operations request.
 
 ```ruby
 client.batches.create(operations: [{
-  method_: "GET",
+  method: "GET",
   path: "/lists"
 }])
 ```
@@ -2625,7 +4091,7 @@ client.batches.delete(batch_id: "batch_id")
 </details>
 
 ## CampaignFolders
-<details><summary><code>client.campaign_folders.<a href="/lib/mailchimp/campaign_folders/client.rb">list</a>() -> Mailchimp::Types::CampaignFolders</code></summary>
+<details><summary><code>client.campaign_folders.<a href="/lib/mailchimp/campaign_folders/client.rb">list</a>() -> Mailchimp::Internal::OffsetItemIterator</code></summary>
 <dl>
 <dd>
 
@@ -2638,6 +4104,10 @@ client.batches.delete(batch_id: "batch_id")
 <dd>
 
 Get all folders used to organize campaigns.
+
+Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::CampaignFoldersFoldersItem` in the `folders` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a `Mailchimp::Types::CampaignFolders`, including its other fields.
+
+No request is sent by this call. The first page is requested when you start iterating (or call `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
 </dd>
 </dl>
 </dd>
@@ -2987,7 +4457,7 @@ client.campaign_folders.update(
 </details>
 
 ## campaigns
-<details><summary><code>client.campaigns.<a href="/lib/mailchimp/campaigns/client.rb">list</a>() -> Mailchimp::Campaigns::Types::ListCampaignsResponse</code></summary>
+<details><summary><code>client.campaigns.<a href="/lib/mailchimp/campaigns/client.rb">list</a>() -> Mailchimp::Internal::OffsetItemIterator</code></summary>
 <dl>
 <dd>
 
@@ -3000,6 +4470,10 @@ client.campaign_folders.update(
 <dd>
 
 Get all campaigns in an account.
+
+Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::Campaigns` in the `campaigns` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a `Mailchimp::Campaigns::Types::ListCampaignsResponse`, including its other fields.
+
+No request is sent by this call. The first page is requested when you start iterating (or call `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
 </dd>
 </dl>
 </dd>
@@ -4826,8 +6300,8 @@ client.campaigns.list_send_checklist(campaign_id: "campaign_id")
 </dl>
 </details>
 
-## ConnectedSites
-<details><summary><code>client.connected_sites.<a href="/lib/mailchimp/connected_sites/client.rb">list</a>() -> Mailchimp::ConnectedSites::Types::ListConnectedSitesResponse</code></summary>
+## connected-sites
+<details><summary><code>client.connected_sites.<a href="/lib/mailchimp/connected_sites/client.rb">list</a>() -> Mailchimp::Internal::OffsetItemIterator</code></summary>
 <dl>
 <dd>
 
@@ -4840,6 +6314,10 @@ client.campaigns.list_send_checklist(campaign_id: "campaign_id")
 <dd>
 
 Get all connected sites in an account.
+
+Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::ConnectedSite` in the `sites` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a `Mailchimp::ConnectedSites::Types::ListConnectedSitesResponse`, including its other fields.
+
+No request is sent by this call. The first page is requested when you start iterating (or call `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
 </dd>
 </dl>
 </dd>
@@ -4967,6 +6445,14 @@ client.connected_sites.create(
 <dd>
 
 **foreign_id:** `String` — The unique identifier for the site.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**list_id:** `String` — The unique identifier for the list associated with the connected site. Optional on create. Required before enabling the Mailchimp tracking pixel.
     
 </dd>
 </dl>
@@ -5126,6 +6612,79 @@ client.connected_sites.delete(connected_site_id: "connected_site_id")
 </dl>
 </details>
 
+<details><summary><code>client.connected_sites.<a href="/lib/mailchimp/connected_sites/client.rb">patch_connected_sites_id</a>(connected_site_id:, request) -> Mailchimp::Types::ConnectedSite</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Update a connected site. Only `list_id` can be updated. If the Mailchimp tracking pixel is enabled, its settings are refreshed to use the new list. If that refresh fails, the `list_id` change is kept and an error is returned; retrying the request is safe.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```ruby
+client.connected_sites.patch_connected_sites_id(
+  connected_site_id: "connected_site_id",
+  list_id: "1a2df69511"
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**connected_site_id:** `String` — The unique identifier for the site.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**list_id:** `String` — The unique identifier for the list associated with the connected site. Required before enabling the Mailchimp tracking pixel. Can only be set for connected sites that aren't linked to an e-commerce store.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `Mailchimp::ConnectedSites::RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.connected_sites.<a href="/lib/mailchimp/connected_sites/client.rb">create_action_verify_script_installation</a>(connected_site_id:) -> </code></summary>
 <dl>
 <dd>
@@ -5188,8 +6747,132 @@ client.connected_sites.create_action_verify_script_installation(connected_site_i
 </dl>
 </details>
 
+<details><summary><code>client.connected_sites.<a href="/lib/mailchimp/connected_sites/client.rb">post_connected_sites_id_actions_enable_pixel</a>(connected_site_id:) -> </code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Enable the Mailchimp tracking pixel for a connected site. The connected site should have an associated list (`list_id`, set when creating or updating the connected site); enabling may fail with a 400 error if no list is associated.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```ruby
+client.connected_sites.post_connected_sites_id_actions_enable_pixel(connected_site_id: "connected_site_id")
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**connected_site_id:** `String` — The unique identifier for the site.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `Mailchimp::ConnectedSites::RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.connected_sites.<a href="/lib/mailchimp/connected_sites/client.rb">post_connected_sites_id_actions_disable_pixel</a>(connected_site_id:) -> </code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Disable the Mailchimp tracking pixel for a connected site.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```ruby
+client.connected_sites.post_connected_sites_id_actions_disable_pixel(connected_site_id: "connected_site_id")
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**connected_site_id:** `String` — The unique identifier for the site.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `Mailchimp::ConnectedSites::RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 ## conversations
-<details><summary><code>client.conversations.<a href="/lib/mailchimp/conversations/client.rb">list</a>() -> Mailchimp::Conversations::Types::ListConversationsResponse</code></summary>
+<details><summary><code>client.conversations.<a href="/lib/mailchimp/conversations/client.rb">list</a>() -> Mailchimp::Internal::OffsetItemIterator</code></summary>
 <dl>
 <dd>
 
@@ -5202,6 +6885,10 @@ client.connected_sites.create_action_verify_script_installation(connected_site_i
 <dd>
 
 Get a list of conversations for the account. Conversations has been deprecated in favor of Inbox and these endpoints don't include Inbox data. Past Conversations are still available via this endpoint, but new campaign replies and other Inbox messages aren’t available using this endpoint.
+
+Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::Conversation` in the `conversations` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a `Mailchimp::Conversations::Types::ListConversationsResponse`, including its other fields.
+
+No request is sent by this call. The first page is requested when you start iterating (or call `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
 </dd>
 </dl>
 </dd>
@@ -5706,7 +7393,7 @@ client.ecommerce.list
 </dl>
 </details>
 
-<details><summary><code>client.ecommerce.<a href="/lib/mailchimp/ecommerce/client.rb">list_orders</a>() -> Mailchimp::Ecommerce::Types::ListOrdersEcommerceResponse</code></summary>
+<details><summary><code>client.ecommerce.<a href="/lib/mailchimp/ecommerce/client.rb">list_orders</a>() -> Mailchimp::Internal::OffsetItemIterator</code></summary>
 <dl>
 <dd>
 
@@ -5719,6 +7406,10 @@ client.ecommerce.list
 <dd>
 
 Get information about an account's orders.
+
+Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::ECommerceOrder` in the `orders` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a `Mailchimp::Ecommerce::Types::ListOrdersEcommerceResponse`, including its other fields.
+
+No request is sent by this call. The first page is requested when you start iterating (or call `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
 </dd>
 </dl>
 </dd>
@@ -5824,7 +7515,7 @@ client.ecommerce.list_orders
 </dl>
 </details>
 
-<details><summary><code>client.ecommerce.<a href="/lib/mailchimp/ecommerce/client.rb">list_stores</a>() -> Mailchimp::Ecommerce::Types::ListStoresEcommerceResponse</code></summary>
+<details><summary><code>client.ecommerce.<a href="/lib/mailchimp/ecommerce/client.rb">list_stores</a>() -> Mailchimp::Internal::OffsetItemIterator</code></summary>
 <dl>
 <dd>
 
@@ -5837,6 +7528,10 @@ client.ecommerce.list_orders
 <dd>
 
 Get information about all stores in the account.
+
+Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::ECommerceStore` in the `stores` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a `Mailchimp::Ecommerce::Types::ListStoresEcommerceResponse`, including its other fields.
+
+No request is sent by this call. The first page is requested when you start iterating (or call `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
 </dd>
 </dl>
 </dd>
@@ -6363,7 +8058,7 @@ client.ecommerce.update_store(store_id: "store_id")
 </dl>
 </details>
 
-<details><summary><code>client.ecommerce.<a href="/lib/mailchimp/ecommerce/client.rb">list_store_carts</a>(store_id:) -> Mailchimp::Ecommerce::Types::ListStoreCartsEcommerceResponse</code></summary>
+<details><summary><code>client.ecommerce.<a href="/lib/mailchimp/ecommerce/client.rb">list_store_carts</a>(store_id:) -> Mailchimp::Internal::OffsetItemIterator</code></summary>
 <dl>
 <dd>
 
@@ -6376,6 +8071,10 @@ client.ecommerce.update_store(store_id: "store_id")
 <dd>
 
 Get information about a store's carts.
+
+Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::ECommerceCart` in the `carts` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a `Mailchimp::Ecommerce::Types::ListStoreCartsEcommerceResponse`, including its other fields.
+
+No request is sent by this call. The first page is requested when you start iterating (or call `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
 </dd>
 </dl>
 </dd>
@@ -6897,7 +8596,7 @@ client.ecommerce.update_store_cart(
 </dl>
 </details>
 
-<details><summary><code>client.ecommerce.<a href="/lib/mailchimp/ecommerce/client.rb">list_store_cart_lines</a>(store_id:, cart_id:) -> Mailchimp::Ecommerce::Types::ListStoreCartLinesEcommerceResponse</code></summary>
+<details><summary><code>client.ecommerce.<a href="/lib/mailchimp/ecommerce/client.rb">list_store_cart_lines</a>(store_id:, cart_id:) -> Mailchimp::Internal::OffsetItemIterator</code></summary>
 <dl>
 <dd>
 
@@ -6910,6 +8609,10 @@ client.ecommerce.update_store_cart(
 <dd>
 
 Get information about a cart's line items.
+
+Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::ECommerceCartLineItem` in the `lines` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a `Mailchimp::Ecommerce::Types::ListStoreCartLinesEcommerceResponse`, including its other fields.
+
+No request is sent by this call. The first page is requested when you start iterating (or call `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
 </dd>
 </dl>
 </dd>
@@ -7414,7 +9117,7 @@ client.ecommerce.update_store_cart_line(
 </dl>
 </details>
 
-<details><summary><code>client.ecommerce.<a href="/lib/mailchimp/ecommerce/client.rb">list_store_customers</a>(store_id:) -> Mailchimp::Ecommerce::Types::ListStoreCustomersEcommerceResponse</code></summary>
+<details><summary><code>client.ecommerce.<a href="/lib/mailchimp/ecommerce/client.rb">list_store_customers</a>(store_id:) -> Mailchimp::Internal::OffsetItemIterator</code></summary>
 <dl>
 <dd>
 
@@ -7427,6 +9130,10 @@ client.ecommerce.update_store_cart_line(
 <dd>
 
 Get information about a store's customers.
+
+Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::ECommerceCustomer` in the `customers` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a `Mailchimp::Ecommerce::Types::ListStoreCustomersEcommerceResponse`, including its other fields.
+
+No request is sent by this call. The first page is requested when you start iterating (or call `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
 </dd>
 </dl>
 </dd>
@@ -8042,7 +9749,7 @@ client.ecommerce.update_store_customer(
 </dl>
 </details>
 
-<details><summary><code>client.ecommerce.<a href="/lib/mailchimp/ecommerce/client.rb">list_store_orders</a>(store_id:) -> Mailchimp::Ecommerce::Types::ListStoreOrdersEcommerceResponse</code></summary>
+<details><summary><code>client.ecommerce.<a href="/lib/mailchimp/ecommerce/client.rb">list_store_orders</a>(store_id:) -> Mailchimp::Internal::OffsetItemIterator</code></summary>
 <dl>
 <dd>
 
@@ -8055,6 +9762,10 @@ client.ecommerce.update_store_customer(
 <dd>
 
 Get information about a store's orders.
+
+Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::ECommerceOrder` in the `orders` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a `Mailchimp::Ecommerce::Types::ListStoreOrdersEcommerceResponse`, including its other fields.
+
+No request is sent by this call. The first page is requested when you start iterating (or call `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
 </dd>
 </dl>
 </dd>
@@ -8880,7 +10591,7 @@ client.ecommerce.update_store_order(
 </dl>
 </details>
 
-<details><summary><code>client.ecommerce.<a href="/lib/mailchimp/ecommerce/client.rb">list_store_order_lines</a>(store_id:, order_id:) -> Mailchimp::Ecommerce::Types::ListStoreOrderLinesEcommerceResponse</code></summary>
+<details><summary><code>client.ecommerce.<a href="/lib/mailchimp/ecommerce/client.rb">list_store_order_lines</a>(store_id:, order_id:) -> Mailchimp::Internal::OffsetItemIterator</code></summary>
 <dl>
 <dd>
 
@@ -8893,6 +10604,10 @@ client.ecommerce.update_store_order(
 <dd>
 
 Get information about an order's line items.
+
+Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::ECommerceOrderLineItem` in the `lines` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a `Mailchimp::Ecommerce::Types::ListStoreOrderLinesEcommerceResponse`, including its other fields.
+
+No request is sent by this call. The first page is requested when you start iterating (or call `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
 </dd>
 </dl>
 </dd>
@@ -9429,7 +11144,7 @@ client.ecommerce.update_store_order_line(
 </dl>
 </details>
 
-<details><summary><code>client.ecommerce.<a href="/lib/mailchimp/ecommerce/client.rb">list_store_products</a>(store_id:) -> Mailchimp::Ecommerce::Types::ListStoreProductsEcommerceResponse</code></summary>
+<details><summary><code>client.ecommerce.<a href="/lib/mailchimp/ecommerce/client.rb">list_store_products</a>(store_id:) -> Mailchimp::Internal::OffsetItemIterator</code></summary>
 <dl>
 <dd>
 
@@ -9442,6 +11157,10 @@ client.ecommerce.update_store_order_line(
 <dd>
 
 Get information about a store's products.
+
+Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::ECommerceProduct` in the `products` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a `Mailchimp::Ecommerce::Types::ListStoreProductsEcommerceResponse`, including its other fields.
+
+No request is sent by this call. The first page is requested when you start iterating (or call `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
 </dd>
 </dl>
 </dd>
@@ -10086,7 +11805,7 @@ client.ecommerce.update_store_product(
 </dl>
 </details>
 
-<details><summary><code>client.ecommerce.<a href="/lib/mailchimp/ecommerce/client.rb">list_store_product_images</a>(store_id:, product_id:) -> Mailchimp::Ecommerce::Types::ListStoreProductImagesEcommerceResponse</code></summary>
+<details><summary><code>client.ecommerce.<a href="/lib/mailchimp/ecommerce/client.rb">list_store_product_images</a>(store_id:, product_id:) -> Mailchimp::Internal::OffsetItemIterator</code></summary>
 <dl>
 <dd>
 
@@ -10099,6 +11818,10 @@ client.ecommerce.update_store_product(
 <dd>
 
 Get information about a product's images.
+
+Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Ecommerce::Types::ListStoreProductImagesEcommerceResponseImagesItem` in the `images` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a `Mailchimp::Ecommerce::Types::ListStoreProductImagesEcommerceResponse`, including its other fields.
+
+No request is sent by this call. The first page is requested when you start iterating (or call `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
 </dd>
 </dl>
 </dd>
@@ -10576,7 +12299,7 @@ client.ecommerce.update_store_product_image(
 </dl>
 </details>
 
-<details><summary><code>client.ecommerce.<a href="/lib/mailchimp/ecommerce/client.rb">list_store_product_variants</a>(store_id:, product_id:) -> Mailchimp::Ecommerce::Types::ListStoreProductVariantsEcommerceResponse</code></summary>
+<details><summary><code>client.ecommerce.<a href="/lib/mailchimp/ecommerce/client.rb">list_store_product_variants</a>(store_id:, product_id:) -> Mailchimp::Internal::OffsetItemIterator</code></summary>
 <dl>
 <dd>
 
@@ -10589,6 +12312,10 @@ client.ecommerce.update_store_product_image(
 <dd>
 
 Get information about a product's variants.
+
+Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::ECommerceProductVariant` in the `variants` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a `Mailchimp::Ecommerce::Types::ListStoreProductVariantsEcommerceResponse`, including its other fields.
+
+No request is sent by this call. The first page is requested when you start iterating (or call `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
 </dd>
 </dl>
 </dd>
@@ -11308,7 +13035,7 @@ client.ecommerce.update_store_product_variant(
 </dl>
 </details>
 
-<details><summary><code>client.ecommerce.<a href="/lib/mailchimp/ecommerce/client.rb">list_store_promo_rules</a>(store_id:) -> Mailchimp::Ecommerce::Types::ListStorePromoRulesEcommerceResponse</code></summary>
+<details><summary><code>client.ecommerce.<a href="/lib/mailchimp/ecommerce/client.rb">list_store_promo_rules</a>(store_id:) -> Mailchimp::Internal::OffsetItemIterator</code></summary>
 <dl>
 <dd>
 
@@ -11321,6 +13048,10 @@ client.ecommerce.update_store_product_variant(
 <dd>
 
 Get information about a store's promo rules.
+
+Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::ECommercePromoRule` in the `promo_rules` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a `Mailchimp::Ecommerce::Types::ListStorePromoRulesEcommerceResponse`, including its other fields.
+
+No request is sent by this call. The first page is requested when you start iterating (or call `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
 </dd>
 </dl>
 </dd>
@@ -11882,7 +13613,7 @@ client.ecommerce.update_store_promo_rule(
 </dl>
 </details>
 
-<details><summary><code>client.ecommerce.<a href="/lib/mailchimp/ecommerce/client.rb">list_store_promo_rule_promo_codes</a>(store_id:, promo_rule_id:) -> Mailchimp::Ecommerce::Types::ListStorePromoRulePromoCodesEcommerceResponse</code></summary>
+<details><summary><code>client.ecommerce.<a href="/lib/mailchimp/ecommerce/client.rb">list_store_promo_rule_promo_codes</a>(store_id:, promo_rule_id:) -> Mailchimp::Internal::OffsetItemIterator</code></summary>
 <dl>
 <dd>
 
@@ -11895,6 +13626,10 @@ client.ecommerce.update_store_promo_rule(
 <dd>
 
 Get information about a store's promo codes.
+
+Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::ECommercePromoCode` in the `promo_codes` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a `Mailchimp::Ecommerce::Types::ListStorePromoRulePromoCodesEcommerceResponse`, including its other fields.
+
+No request is sent by this call. The first page is requested when you start iterating (or call `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
 </dd>
 </dl>
 </dd>
@@ -12438,7 +14173,7 @@ client.ecommerce.update_store_promo_rule_promo_code(
 </details>
 
 ## FacebookAds
-<details><summary><code>client.facebook_ads.<a href="/lib/mailchimp/facebook_ads/client.rb">list</a>() -> Mailchimp::FacebookAds::Types::ListFacebookAdsResponse</code></summary>
+<details><summary><code>client.facebook_ads.<a href="/lib/mailchimp/facebook_ads/client.rb">list</a>() -> Mailchimp::Internal::OffsetItemIterator</code></summary>
 <dl>
 <dd>
 
@@ -12451,6 +14186,10 @@ client.ecommerce.update_store_promo_rule_promo_code(
 <dd>
 
 Get list of Facebook ads.
+
+Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::FacebookAds` in the `facebook_ads` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a `Mailchimp::FacebookAds::Types::ListFacebookAdsResponse`, including its other fields.
+
+No request is sent by this call. The first page is requested when you start iterating (or call `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
 </dd>
 </dl>
 </dd>
@@ -12673,7 +14412,7 @@ client.file_manager.list
 </dl>
 </details>
 
-<details><summary><code>client.file_manager.<a href="/lib/mailchimp/file_manager/client.rb">list_files</a>() -> Mailchimp::FileManager::Types::ListFilesFileManagerResponse</code></summary>
+<details><summary><code>client.file_manager.<a href="/lib/mailchimp/file_manager/client.rb">list_files</a>() -> Mailchimp::Internal::OffsetItemIterator</code></summary>
 <dl>
 <dd>
 
@@ -12686,6 +14425,10 @@ client.file_manager.list
 <dd>
 
 Get a list of available images and files stored in the File Manager for the account.
+
+Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::GalleryFile` in the `files` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a `Mailchimp::FileManager::Types::ListFilesFileManagerResponse`, including its other fields.
+
+No request is sent by this call. The first page is requested when you start iterating (or call `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
 </dd>
 </dl>
 </dd>
@@ -13106,7 +14849,7 @@ client.file_manager.update_file(file_id: "file_id")
 </dl>
 </details>
 
-<details><summary><code>client.file_manager.<a href="/lib/mailchimp/file_manager/client.rb">list_folders</a>() -> Mailchimp::FileManager::Types::ListFoldersFileManagerResponse</code></summary>
+<details><summary><code>client.file_manager.<a href="/lib/mailchimp/file_manager/client.rb">list_folders</a>() -> Mailchimp::Internal::OffsetItemIterator</code></summary>
 <dl>
 <dd>
 
@@ -13119,6 +14862,10 @@ client.file_manager.update_file(file_id: "file_id")
 <dd>
 
 Get a list of all folders in the File Manager.
+
+Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::FileManager::Types::ListFoldersFileManagerResponseFoldersItem` in the `folders` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a `Mailchimp::FileManager::Types::ListFoldersFileManagerResponse`, including its other fields.
+
+No request is sent by this call. The first page is requested when you start iterating (or call `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
 </dd>
 </dl>
 </dd>
@@ -13491,7 +15238,7 @@ client.file_manager.update_folder(
 </dl>
 </details>
 
-<details><summary><code>client.file_manager.<a href="/lib/mailchimp/file_manager/client.rb">list_folder_files</a>(folder_id:) -> Mailchimp::FileManager::Types::ListFolderFilesFileManagerResponse</code></summary>
+<details><summary><code>client.file_manager.<a href="/lib/mailchimp/file_manager/client.rb">list_folder_files</a>(folder_id:) -> Mailchimp::Internal::OffsetItemIterator</code></summary>
 <dl>
 <dd>
 
@@ -13504,6 +15251,10 @@ client.file_manager.update_folder(
 <dd>
 
 Get a list of available images and files stored in this folder.
+
+Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::GalleryFile` in the `files` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a `Mailchimp::FileManager::Types::ListFolderFilesFileManagerResponse`, including its other fields.
+
+No request is sent by this call. The first page is requested when you start iterating (or call `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
 </dd>
 </dl>
 </dd>
@@ -14307,7 +16058,7 @@ client.landing_pages.list_content(page_id: "page_id")
 </details>
 
 ## lists
-<details><summary><code>client.lists.<a href="/lib/mailchimp/lists/client.rb">list</a>() -> Mailchimp::Lists::Types::ListListsResponse</code></summary>
+<details><summary><code>client.lists.<a href="/lib/mailchimp/lists/client.rb">list</a>() -> Mailchimp::Internal::OffsetItemIterator</code></summary>
 <dl>
 <dd>
 
@@ -14320,6 +16071,10 @@ client.landing_pages.list_content(page_id: "page_id")
 <dd>
 
 Get information about all lists in the account.
+
+Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::SubscriberList` in the `lists` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a `Mailchimp::Lists::Types::ListListsResponse`, including its other fields.
+
+No request is sent by this call. The first page is requested when you start iterating (or call `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
 </dd>
 </dl>
 </dd>
@@ -15010,7 +16765,7 @@ client.lists.update(list_id: "list_id")
 </dl>
 </details>
 
-<details><summary><code>client.lists.<a href="/lib/mailchimp/lists/client.rb">list_abuse_reports</a>(list_id:) -> Mailchimp::Lists::Types::ListAbuseReportsListsResponse</code></summary>
+<details><summary><code>client.lists.<a href="/lib/mailchimp/lists/client.rb">list_abuse_reports</a>(list_id:) -> Mailchimp::Internal::OffsetItemIterator</code></summary>
 <dl>
 <dd>
 
@@ -15023,6 +16778,10 @@ client.lists.update(list_id: "list_id")
 <dd>
 
 Get all abuse reports for a specific list.
+
+Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::ListsAbuseReports` in the `abuse_reports` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a `Mailchimp::Lists::Types::ListAbuseReportsListsResponse`, including its other fields.
+
+No request is sent by this call. The first page is requested when you start iterating (or call `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
 </dd>
 </dl>
 </dd>
@@ -15209,7 +16968,7 @@ client.lists.get_abuse_report(
 </dl>
 </details>
 
-<details><summary><code>client.lists.<a href="/lib/mailchimp/lists/client.rb">list_activity</a>(list_id:) -> Mailchimp::Lists::Types::ListActivityListsResponse</code></summary>
+<details><summary><code>client.lists.<a href="/lib/mailchimp/lists/client.rb">list_activity</a>(list_id:) -> Mailchimp::Internal::OffsetItemIterator</code></summary>
 <dl>
 <dd>
 
@@ -15222,6 +16981,10 @@ client.lists.get_abuse_report(
 <dd>
 
 Get up to the previous 180 days of daily detailed aggregated activity stats for a list, not including Automation activity.
+
+Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Lists::Types::ListActivityListsResponseActivityItem` in the `activity` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a `Mailchimp::Lists::Types::ListActivityListsResponse`, including its other fields.
+
+No request is sent by this call. The first page is requested when you start iterating (or call `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
 </dd>
 </dl>
 </dd>
@@ -15381,7 +17144,7 @@ client.lists.list_clients(list_id: "list_id")
 </dl>
 </details>
 
-<details><summary><code>client.lists.<a href="/lib/mailchimp/lists/client.rb">list_growth_history</a>(list_id:) -> Mailchimp::Lists::Types::ListGrowthHistoryListsResponse</code></summary>
+<details><summary><code>client.lists.<a href="/lib/mailchimp/lists/client.rb">list_growth_history</a>(list_id:) -> Mailchimp::Internal::OffsetItemIterator</code></summary>
 <dl>
 <dd>
 
@@ -15394,6 +17157,10 @@ client.lists.list_clients(list_id: "list_id")
 <dd>
 
 Get a month-by-month summary of a specific list's growth activity.
+
+Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::GrowthHistory` in the `history` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a `Mailchimp::Lists::Types::ListGrowthHistoryListsResponse`, including its other fields.
+
+No request is sent by this call. The first page is requested when you start iterating (or call `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
 </dd>
 </dl>
 </dd>
@@ -15580,7 +17347,7 @@ client.lists.get_growth_history(
 </dl>
 </details>
 
-<details><summary><code>client.lists.<a href="/lib/mailchimp/lists/client.rb">list_interest_categories</a>(list_id:) -> Mailchimp::Lists::Types::ListInterestCategoriesListsResponse</code></summary>
+<details><summary><code>client.lists.<a href="/lib/mailchimp/lists/client.rb">list_interest_categories</a>(list_id:) -> Mailchimp::Internal::OffsetItemIterator</code></summary>
 <dl>
 <dd>
 
@@ -15593,6 +17360,10 @@ client.lists.get_growth_history(
 <dd>
 
 Get information about a list's interest categories.
+
+Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::InterestCategory` in the `categories` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a `Mailchimp::Lists::Types::ListInterestCategoriesListsResponse`, including its other fields.
+
+No request is sent by this call. The first page is requested when you start iterating (or call `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
 </dd>
 </dl>
 </dd>
@@ -16047,7 +17818,7 @@ client.lists.update_interest_category(
 </dl>
 </details>
 
-<details><summary><code>client.lists.<a href="/lib/mailchimp/lists/client.rb">list_interest_category_interests</a>(list_id:, interest_category_id:) -> Mailchimp::Lists::Types::ListInterestCategoryInterestsListsResponse</code></summary>
+<details><summary><code>client.lists.<a href="/lib/mailchimp/lists/client.rb">list_interest_category_interests</a>(list_id:, interest_category_id:) -> Mailchimp::Internal::OffsetItemIterator</code></summary>
 <dl>
 <dd>
 
@@ -16060,6 +17831,10 @@ client.lists.update_interest_category(
 <dd>
 
 Get a list of this category's interests.
+
+Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::Interest` in the `interests` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a `Mailchimp::Lists::Types::ListInterestCategoryInterestsListsResponse`, including its other fields.
+
+No request is sent by this call. The first page is requested when you start iterating (or call `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
 </dd>
 </dl>
 </dd>
@@ -16598,7 +18373,7 @@ client.lists.list_locations(list_id: "list_id")
 </dl>
 </details>
 
-<details><summary><code>client.lists.<a href="/lib/mailchimp/lists/client.rb">list_members</a>(list_id:) -> Mailchimp::Lists::Types::ListMembersListsResponse</code></summary>
+<details><summary><code>client.lists.<a href="/lib/mailchimp/lists/client.rb">list_members</a>(list_id:) -> Mailchimp::Internal::OffsetItemIterator</code></summary>
 <dl>
 <dd>
 
@@ -16611,6 +18386,10 @@ client.lists.list_locations(list_id: "list_id")
 <dd>
 
 Get information about members in a specific Mailchimp list.
+
+Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::ListMembers` in the `members` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a `Mailchimp::Lists::Types::ListMembersListsResponse`, including its other fields.
+
+No request is sent by this call. The first page is requested when you start iterating (or call `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
 </dd>
 </dl>
 </dd>
@@ -17717,7 +19496,7 @@ client.lists.list_member_activity(
 </dl>
 </details>
 
-<details><summary><code>client.lists.<a href="/lib/mailchimp/lists/client.rb">list_member_activity_feed</a>(list_id:, subscriber_hash:) -> Mailchimp::Lists::Types::ListMemberActivityFeedListsResponse</code></summary>
+<details><summary><code>client.lists.<a href="/lib/mailchimp/lists/client.rb">list_member_activity_feed</a>(list_id:, subscriber_hash:) -> Mailchimp::Internal::OffsetItemIterator</code></summary>
 <dl>
 <dd>
 
@@ -17730,6 +19509,10 @@ client.lists.list_member_activity(
 <dd>
 
 Get a member's activity on a specific list, including opens, clicks, and unsubscribes.
+
+Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Object` in the `activity` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a `Mailchimp::Lists::Types::ListMemberActivityFeedListsResponse`, including its other fields.
+
+No request is sent by this call. The first page is requested when you start iterating (or call `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
 </dd>
 </dl>
 </dd>
@@ -17830,7 +19613,7 @@ client.lists.list_member_activity_feed(
 </dl>
 </details>
 
-<details><summary><code>client.lists.<a href="/lib/mailchimp/lists/client.rb">list_member_events</a>(list_id:, subscriber_hash:) -> Mailchimp::Lists::Types::ListMemberEventsListsResponse</code></summary>
+<details><summary><code>client.lists.<a href="/lib/mailchimp/lists/client.rb">list_member_events</a>(list_id:, subscriber_hash:) -> Mailchimp::Internal::OffsetItemIterator</code></summary>
 <dl>
 <dd>
 
@@ -17843,6 +19626,10 @@ client.lists.list_member_activity_feed(
 <dd>
 
 Get events for a contact.
+
+Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Lists::Types::ListMemberEventsListsResponseEventsItem` in the `events` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a `Mailchimp::Lists::Types::ListMemberEventsListsResponse`, including its other fields.
+
+No request is sent by this call. The first page is requested when you start iterating (or call `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
 </dd>
 </dl>
 </dd>
@@ -18130,7 +19917,7 @@ client.lists.list_member_goals(
 </dl>
 </details>
 
-<details><summary><code>client.lists.<a href="/lib/mailchimp/lists/client.rb">list_member_notes</a>(list_id:, subscriber_hash:) -> Mailchimp::Lists::Types::ListMemberNotesListsResponse</code></summary>
+<details><summary><code>client.lists.<a href="/lib/mailchimp/lists/client.rb">list_member_notes</a>(list_id:, subscriber_hash:) -> Mailchimp::Internal::OffsetItemIterator</code></summary>
 <dl>
 <dd>
 
@@ -18143,6 +19930,10 @@ client.lists.list_member_goals(
 <dd>
 
 Get recent notes for a specific list member.
+
+Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::MemberNotes` in the `notes` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a `Mailchimp::Lists::Types::ListMemberNotesListsResponse`, including its other fields.
+
+No request is sent by this call. The first page is requested when you start iterating (or call `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
 </dd>
 </dl>
 </dd>
@@ -18280,7 +20071,8 @@ Add a new note for a specific subscriber.
 ```ruby
 client.lists.create_member_note(
   list_id: "list_id",
-  subscriber_hash: "subscriber_hash"
+  subscriber_hash: "subscriber_hash",
+  note: "note"
 )
 ```
 </dd>
@@ -18602,7 +20394,7 @@ client.lists.update_member_note(
 </dl>
 </details>
 
-<details><summary><code>client.lists.<a href="/lib/mailchimp/lists/client.rb">list_member_tags</a>(list_id:, subscriber_hash:) -> Mailchimp::Lists::Types::ListMemberTagsListsResponse</code></summary>
+<details><summary><code>client.lists.<a href="/lib/mailchimp/lists/client.rb">list_member_tags</a>(list_id:, subscriber_hash:) -> Mailchimp::Internal::OffsetItemIterator</code></summary>
 <dl>
 <dd>
 
@@ -18615,6 +20407,10 @@ client.lists.update_member_note(
 <dd>
 
 Get the tags on a list member.
+
+Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Lists::Types::ListMemberTagsListsResponseTagsItem` in the `tags` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a `Mailchimp::Lists::Types::ListMemberTagsListsResponse`, including its other fields.
+
+No request is sent by this call. The first page is requested when you start iterating (or call `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
 </dd>
 </dl>
 </dd>
@@ -18800,7 +20596,7 @@ client.lists.create_member_tag(
 </dl>
 </details>
 
-<details><summary><code>client.lists.<a href="/lib/mailchimp/lists/client.rb">list_merge_fields</a>(list_id:) -> Mailchimp::Lists::Types::ListMergeFieldsListsResponse</code></summary>
+<details><summary><code>client.lists.<a href="/lib/mailchimp/lists/client.rb">list_merge_fields</a>(list_id:) -> Mailchimp::Internal::OffsetItemIterator</code></summary>
 <dl>
 <dd>
 
@@ -18813,6 +20609,10 @@ client.lists.create_member_tag(
 <dd>
 
 Get a list of all merge fields for an audience.
+
+Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::MergeField` in the `merge_fields` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a `Mailchimp::Lists::Types::ListMergeFieldsListsResponse`, including its other fields.
+
+No request is sent by this call. The first page is requested when you start iterating (or call `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
 </dd>
 </dl>
 </dd>
@@ -19347,7 +21147,7 @@ client.lists.update_merge_field(
 </dl>
 </details>
 
-<details><summary><code>client.lists.<a href="/lib/mailchimp/lists/client.rb">list_segments</a>(list_id:) -> Mailchimp::Lists::Types::ListSegmentsListsResponse</code></summary>
+<details><summary><code>client.lists.<a href="/lib/mailchimp/lists/client.rb">list_segments</a>(list_id:) -> Mailchimp::Internal::OffsetItemIterator</code></summary>
 <dl>
 <dd>
 
@@ -19360,6 +21160,10 @@ client.lists.update_merge_field(
 <dd>
 
 Get information about all available segments for a specific list.
+
+Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::List` in the `segments` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a `Mailchimp::Lists::Types::ListSegmentsListsResponse`, including its other fields.
+
+No request is sent by this call. The first page is requested when you start iterating (or call `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
 </dd>
 </dl>
 </dd>
@@ -19974,7 +21778,7 @@ client.lists.update_segment(
 </dl>
 </details>
 
-<details><summary><code>client.lists.<a href="/lib/mailchimp/lists/client.rb">list_segment_members</a>(list_id:, segment_id:) -> Mailchimp::Lists::Types::ListSegmentMembersListsResponse</code></summary>
+<details><summary><code>client.lists.<a href="/lib/mailchimp/lists/client.rb">list_segment_members</a>(list_id:, segment_id:) -> Mailchimp::Internal::OffsetItemIterator</code></summary>
 <dl>
 <dd>
 
@@ -19987,6 +21791,10 @@ client.lists.update_segment(
 <dd>
 
 Get information about members in a saved segment.
+
+Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::ListsSegmentsMembers` in the `members` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a `Mailchimp::Lists::Types::ListSegmentMembersListsResponse`, including its other fields.
+
+No request is sent by this call. The first page is requested when you start iterating (or call `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
 </dd>
 </dl>
 </dd>
@@ -21019,7 +22827,7 @@ client.lists.list_webhooks(list_id: "list_id")
 </dl>
 </details>
 
-<details><summary><code>client.lists.<a href="/lib/mailchimp/lists/client.rb">create_webhook</a>(list_id:, request) -> Mailchimp::Types::ListWebhooks</code></summary>
+<details><summary><code>client.lists.<a href="/lib/mailchimp/lists/client.rb">create_webhook</a>(list_id:, request) -> Mailchimp::Lists::Types::CreateWebhookListsResponse</code></summary>
 <dl>
 <dd>
 
@@ -21646,7 +23454,7 @@ client.reporting.list
 </dl>
 </details>
 
-<details><summary><code>client.reporting.<a href="/lib/mailchimp/reporting/client.rb">list_facebook_ads</a>() -> Mailchimp::Reporting::Types::ListFacebookAdsReportingResponse</code></summary>
+<details><summary><code>client.reporting.<a href="/lib/mailchimp/reporting/client.rb">list_facebook_ads</a>() -> Mailchimp::Internal::OffsetItemIterator</code></summary>
 <dl>
 <dd>
 
@@ -21659,6 +23467,10 @@ client.reporting.list
 <dd>
 
 Get reports of Facebook ads.
+
+Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::ReportingFacebookAd` in the `facebook_ads` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a `Mailchimp::Reporting::Types::ListFacebookAdsReportingResponse`, including its other fields.
+
+No request is sent by this call. The first page is requested when you start iterating (or call `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
 </dd>
 </dl>
 </dd>
@@ -21826,7 +23638,7 @@ client.reporting.get_facebook_ad(outreach_id: "outreach_id")
 </dl>
 </details>
 
-<details><summary><code>client.reporting.<a href="/lib/mailchimp/reporting/client.rb">list_facebook_ad_ecommerce_product_activity</a>(outreach_id:) -> Mailchimp::Reporting::Types::ListFacebookAdEcommerceProductActivityReportingResponse</code></summary>
+<details><summary><code>client.reporting.<a href="/lib/mailchimp/reporting/client.rb">list_facebook_ad_ecommerce_product_activity</a>(outreach_id:) -> Mailchimp::Internal::OffsetItemIterator</code></summary>
 <dl>
 <dd>
 
@@ -21839,6 +23651,10 @@ client.reporting.get_facebook_ad(outreach_id: "outreach_id")
 <dd>
 
 Get breakdown of product activity for an outreach.
+
+Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Reporting::Types::ListFacebookAdEcommerceProductActivityReportingResponseProductsItem` in the `products` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a `Mailchimp::Reporting::Types::ListFacebookAdEcommerceProductActivityReportingResponse`, including its other fields.
+
+No request is sent by this call. The first page is requested when you start iterating (or call `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
 </dd>
 </dl>
 </dd>
@@ -21928,7 +23744,7 @@ client.reporting.list_facebook_ad_ecommerce_product_activity(outreach_id: "outre
 </dl>
 </details>
 
-<details><summary><code>client.reporting.<a href="/lib/mailchimp/reporting/client.rb">list_landing_pages</a>() -> Mailchimp::Reporting::Types::ListLandingPagesReportingResponse</code></summary>
+<details><summary><code>client.reporting.<a href="/lib/mailchimp/reporting/client.rb">list_landing_pages</a>() -> Mailchimp::Internal::OffsetItemIterator</code></summary>
 <dl>
 <dd>
 
@@ -21941,6 +23757,10 @@ client.reporting.list_facebook_ad_ecommerce_product_activity(outreach_id: "outre
 <dd>
 
 Get reports of landing pages.
+
+Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::LandingPageReport` in the `landing_pages` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a `Mailchimp::Reporting::Types::ListLandingPagesReportingResponse`, including its other fields.
+
+No request is sent by this call. The first page is requested when you start iterating (or call `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
 </dd>
 </dl>
 </dd>
@@ -22092,7 +23912,7 @@ client.reporting.get_landing_page(outreach_id: "outreach_id")
 </dl>
 </details>
 
-<details><summary><code>client.reporting.<a href="/lib/mailchimp/reporting/client.rb">list_surveys</a>() -> Mailchimp::Reporting::Types::ListSurveysReportingResponse</code></summary>
+<details><summary><code>client.reporting.<a href="/lib/mailchimp/reporting/client.rb">list_surveys</a>() -> Mailchimp::Internal::OffsetItemIterator</code></summary>
 <dl>
 <dd>
 
@@ -22105,6 +23925,10 @@ client.reporting.get_landing_page(outreach_id: "outreach_id")
 <dd>
 
 Get reports for surveys.
+
+Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Reporting::Types::ListSurveysReportingResponseSurveysItem` in the `surveys` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a `Mailchimp::Reporting::Types::ListSurveysReportingResponse`, including its other fields.
+
+No request is sent by this call. The first page is requested when you start iterating (or call `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
 </dd>
 </dl>
 </dd>
@@ -22696,7 +24520,7 @@ client.reporting.get_survey_respons(
 </details>
 
 ## reports
-<details><summary><code>client.reports.<a href="/lib/mailchimp/reports/client.rb">list</a>() -> Mailchimp::Reports::Types::ListReportsResponse</code></summary>
+<details><summary><code>client.reports.<a href="/lib/mailchimp/reports/client.rb">list</a>() -> Mailchimp::Internal::OffsetItemIterator</code></summary>
 <dl>
 <dd>
 
@@ -22709,6 +24533,10 @@ client.reporting.get_survey_respons(
 <dd>
 
 Get campaign reports.
+
+Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::CampaignReport` in the `reports` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a `Mailchimp::Reports::Types::ListReportsResponse`, including its other fields.
+
+No request is sent by this call. The first page is requested when you start iterating (or call `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
 </dd>
 </dl>
 </dd>
@@ -23129,7 +24957,7 @@ client.reports.list_advice(campaign_id: "campaign_id")
 </dl>
 </details>
 
-<details><summary><code>client.reports.<a href="/lib/mailchimp/reports/client.rb">list_click_details</a>(campaign_id:) -> Mailchimp::Reports::Types::ListClickDetailsReportsResponse</code></summary>
+<details><summary><code>client.reports.<a href="/lib/mailchimp/reports/client.rb">list_click_details</a>(campaign_id:) -> Mailchimp::Internal::OffsetItemIterator</code></summary>
 <dl>
 <dd>
 
@@ -23142,6 +24970,10 @@ client.reports.list_advice(campaign_id: "campaign_id")
 <dd>
 
 Get information about clicks on specific links in your Mailchimp campaigns.
+
+Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::ClickDetailReport` in the `urls_clicked` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a `Mailchimp::Reports::Types::ListClickDetailsReportsResponse`, including its other fields.
+
+No request is sent by this call. The first page is requested when you start iterating (or call `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
 </dd>
 </dl>
 </dd>
@@ -23344,7 +25176,7 @@ client.reports.get_click_detail(
 </dl>
 </details>
 
-<details><summary><code>client.reports.<a href="/lib/mailchimp/reports/client.rb">list_click_detail_members</a>(campaign_id:, link_id:) -> Mailchimp::Reports::Types::ListClickDetailMembersReportsResponse</code></summary>
+<details><summary><code>client.reports.<a href="/lib/mailchimp/reports/client.rb">list_click_detail_members</a>(campaign_id:, link_id:) -> Mailchimp::Internal::OffsetItemIterator</code></summary>
 <dl>
 <dd>
 
@@ -23357,6 +25189,10 @@ client.reports.get_click_detail(
 <dd>
 
 Get information about list members who clicked on a specific link in a campaign.
+
+Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::ClickDetailMember` in the `members` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a `Mailchimp::Reports::Types::ListClickDetailMembersReportsResponse`, including its other fields.
+
+No request is sent by this call. The first page is requested when you start iterating (or call `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
 </dd>
 </dl>
 </dd>
@@ -23625,7 +25461,7 @@ client.reports.list_domain_performance(campaign_id: "campaign_id")
 </dl>
 </details>
 
-<details><summary><code>client.reports.<a href="/lib/mailchimp/reports/client.rb">list_ecommerce_product_activity</a>(campaign_id:) -> Mailchimp::Reports::Types::ListEcommerceProductActivityReportsResponse</code></summary>
+<details><summary><code>client.reports.<a href="/lib/mailchimp/reports/client.rb">list_ecommerce_product_activity</a>(campaign_id:) -> Mailchimp::Internal::OffsetItemIterator</code></summary>
 <dl>
 <dd>
 
@@ -23638,6 +25474,10 @@ client.reports.list_domain_performance(campaign_id: "campaign_id")
 <dd>
 
 Get breakdown of product activity for a campaign
+
+Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Reports::Types::ListEcommerceProductActivityReportsResponseProductsItem` in the `products` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a `Mailchimp::Reports::Types::ListEcommerceProductActivityReportsResponse`, including its other fields.
+
+No request is sent by this call. The first page is requested when you start iterating (or call `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
 </dd>
 </dl>
 </dd>
@@ -23805,7 +25645,7 @@ client.reports.list_eepurl(campaign_id: "campaign_id")
 </dl>
 </details>
 
-<details><summary><code>client.reports.<a href="/lib/mailchimp/reports/client.rb">list_email_activity</a>(campaign_id:) -> Mailchimp::Reports::Types::ListEmailActivityReportsResponse</code></summary>
+<details><summary><code>client.reports.<a href="/lib/mailchimp/reports/client.rb">list_email_activity</a>(campaign_id:) -> Mailchimp::Internal::OffsetItemIterator</code></summary>
 <dl>
 <dd>
 
@@ -23818,6 +25658,10 @@ client.reports.list_eepurl(campaign_id: "campaign_id")
 <dd>
 
 Get a list of member's subscriber activity in a specific campaign.
+
+Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::EmailActivity` in the `emails` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a `Mailchimp::Reports::Types::ListEmailActivityReportsResponse`, including its other fields.
+
+No request is sent by this call. The first page is requested when you start iterating (or call `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
 </dd>
 </dl>
 </dd>
@@ -24020,7 +25864,7 @@ client.reports.get_email_activity(
 </dl>
 </details>
 
-<details><summary><code>client.reports.<a href="/lib/mailchimp/reports/client.rb">list_locations</a>(campaign_id:) -> Mailchimp::Reports::Types::ListLocationsReportsResponse</code></summary>
+<details><summary><code>client.reports.<a href="/lib/mailchimp/reports/client.rb">list_locations</a>(campaign_id:) -> Mailchimp::Internal::OffsetItemIterator</code></summary>
 <dl>
 <dd>
 
@@ -24033,6 +25877,10 @@ client.reports.get_email_activity(
 <dd>
 
 Get top open locations for a specific campaign.
+
+Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Reports::Types::ListLocationsReportsResponseLocationsItem` in the `locations` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a `Mailchimp::Reports::Types::ListLocationsReportsResponse`, including its other fields.
+
+No request is sent by this call. The first page is requested when you start iterating (or call `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
 </dd>
 </dl>
 </dd>
@@ -24114,7 +25962,7 @@ client.reports.list_locations(campaign_id: "campaign_id")
 </dl>
 </details>
 
-<details><summary><code>client.reports.<a href="/lib/mailchimp/reports/client.rb">list_open_details</a>(campaign_id:) -> Mailchimp::Reports::Types::ListOpenDetailsReportsResponse</code></summary>
+<details><summary><code>client.reports.<a href="/lib/mailchimp/reports/client.rb">list_open_details</a>(campaign_id:) -> Mailchimp::Internal::OffsetItemIterator</code></summary>
 <dl>
 <dd>
 
@@ -24127,6 +25975,10 @@ client.reports.list_locations(campaign_id: "campaign_id")
 <dd>
 
 Get detailed information about any campaign emails that were opened by a list member.
+
+Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::OpenActivity` in the `members` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a `Mailchimp::Reports::Types::ListOpenDetailsReportsResponse`, including its other fields.
+
+No request is sent by this call. The first page is requested when you start iterating (or call `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
 </dd>
 </dl>
 </dd>
@@ -24340,7 +26192,7 @@ client.reports.get_open_detail(
 </dl>
 </details>
 
-<details><summary><code>client.reports.<a href="/lib/mailchimp/reports/client.rb">list_sent_to</a>(campaign_id:) -> Mailchimp::Reports::Types::ListSentToReportsResponse</code></summary>
+<details><summary><code>client.reports.<a href="/lib/mailchimp/reports/client.rb">list_sent_to</a>(campaign_id:) -> Mailchimp::Internal::OffsetItemIterator</code></summary>
 <dl>
 <dd>
 
@@ -24353,6 +26205,10 @@ client.reports.get_open_detail(
 <dd>
 
 Get information about campaign recipients.
+
+Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::SentTo` in the `sent_to` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a `Mailchimp::Reports::Types::ListSentToReportsResponse`, including its other fields.
+
+No request is sent by this call. The first page is requested when you start iterating (or call `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
 </dd>
 </dl>
 </dd>
@@ -24601,7 +26457,7 @@ client.reports.list_sub_reports(campaign_id: "campaign_id")
 </dl>
 </details>
 
-<details><summary><code>client.reports.<a href="/lib/mailchimp/reports/client.rb">list_unsubscribed</a>(campaign_id:) -> Mailchimp::Reports::Types::ListUnsubscribedReportsResponse</code></summary>
+<details><summary><code>client.reports.<a href="/lib/mailchimp/reports/client.rb">list_unsubscribed</a>(campaign_id:) -> Mailchimp::Internal::OffsetItemIterator</code></summary>
 <dl>
 <dd>
 
@@ -24614,6 +26470,10 @@ client.reports.list_sub_reports(campaign_id: "campaign_id")
 <dd>
 
 Get information about members who have unsubscribed from a specific campaign.
+
+Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::Unsubscribes` in the `unsubscribes` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a `Mailchimp::Reports::Types::ListUnsubscribedReportsResponse`, including its other fields.
+
+No request is sent by this call. The first page is requested when you start iterating (or call `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
 </dd>
 </dl>
 </dd>
@@ -24864,7 +26724,7 @@ client.search_campaigns.list(query: "query")
 </details>
 
 ## SmsCampaigns
-<details><summary><code>client.sms_campaigns.<a href="/lib/mailchimp/sms_campaigns/client.rb">list</a>() -> Mailchimp::SmsCampaigns::Types::ListSmsCampaignsResponse</code></summary>
+<details><summary><code>client.sms_campaigns.<a href="/lib/mailchimp/sms_campaigns/client.rb">list</a>() -> Mailchimp::Internal::OffsetItemIterator</code></summary>
 <dl>
 <dd>
 
@@ -24877,6 +26737,10 @@ client.search_campaigns.list(query: "query")
 <dd>
 
 Get all SMS campaigns in an account.
+
+Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::SmsCampaign` in the `sms_campaigns` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a `Mailchimp::SmsCampaigns::Types::ListSmsCampaignsResponse`, including its other fields.
+
+No request is sent by this call. The first page is requested when you start iterating (or call `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
 </dd>
 </dl>
 </dd>
@@ -24977,7 +26841,10 @@ Create a new SMS campaign.
 <dd>
 
 ```ruby
-client.sms_campaigns.create(name: "name")
+client.sms_campaigns.create(
+  name: "name",
+  list_id: 1
+)
 ```
 </dd>
 </dl>
@@ -25722,7 +27589,7 @@ client.search_members.list(query: "query")
 </details>
 
 ## TemplateFolders
-<details><summary><code>client.template_folders.<a href="/lib/mailchimp/template_folders/client.rb">list</a>() -> Mailchimp::TemplateFolders::Types::ListTemplateFoldersResponse</code></summary>
+<details><summary><code>client.template_folders.<a href="/lib/mailchimp/template_folders/client.rb">list</a>() -> Mailchimp::Internal::OffsetItemIterator</code></summary>
 <dl>
 <dd>
 
@@ -25735,6 +27602,10 @@ client.search_members.list(query: "query")
 <dd>
 
 Get all folders used to organize templates.
+
+Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::TemplateFolders::Types::ListTemplateFoldersResponseFoldersItem` in the `folders` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a `Mailchimp::TemplateFolders::Types::ListTemplateFoldersResponse`, including its other fields.
+
+No request is sent by this call. The first page is requested when you start iterating (or call `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
 </dd>
 </dl>
 </dd>
@@ -26084,7 +27955,7 @@ client.template_folders.update(
 </details>
 
 ## templates
-<details><summary><code>client.templates.<a href="/lib/mailchimp/templates/client.rb">list</a>() -> Mailchimp::Templates::Types::ListTemplatesResponse</code></summary>
+<details><summary><code>client.templates.<a href="/lib/mailchimp/templates/client.rb">list</a>() -> Mailchimp::Internal::OffsetItemIterator</code></summary>
 <dl>
 <dd>
 
@@ -26097,6 +27968,10 @@ client.template_folders.update(
 <dd>
 
 Get a list of an account's available templates.
+
+Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::TemplateInstance` in the `templates` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a `Mailchimp::Templates::Types::ListTemplatesResponse`, including its other fields.
+
+No request is sent by this call. The first page is requested when you start iterating (or call `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
 </dd>
 </dl>
 </dd>

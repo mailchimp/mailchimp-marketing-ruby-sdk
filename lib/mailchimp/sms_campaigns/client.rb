@@ -1,5 +1,21 @@
 # frozen_string_literal: true
 
+# Copyright © 2026 Intuit Inc.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 module Mailchimp
   module SmsCampaigns
     class Client
@@ -11,6 +27,13 @@ module Mailchimp
       end
 
       # Get all SMS campaigns in an account.
+      #
+      # Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::SmsCampaign` in the
+      # `sms_campaigns` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as
+      # a `Mailchimp::SmsCampaigns::Types::ListSmsCampaignsResponse`, including its other fields.
+      #
+      # No request is sent by this call. The first page is requested when you start iterating (or call
+      # `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
       #
       # @param request_options [Hash]
       # @param params [Hash]
@@ -27,7 +50,7 @@ module Mailchimp
       # @example
       #   client.sms_campaigns.list
       #
-      # @return [Mailchimp::SmsCampaigns::Types::ListSmsCampaignsResponse]
+      # @return [Mailchimp::Internal::OffsetItemIterator]
       def list(request_options: {}, **params)
         params = Mailchimp::Internal::Types::Utils.normalize_keys(params)
         query_params = {}
@@ -57,11 +80,11 @@ module Mailchimp
           end
           code = response.code.to_i
           if code.between?(200, 299)
-            parsed_response = Mailchimp::SmsCampaigns::Types::ListSmsCampaignsResponse.load(response.body)
+            parsed_response = (response.body.to_s.empty? ? nil : Mailchimp::SmsCampaigns::Types::ListSmsCampaignsResponse.load(response.body))
             [parsed_response, response]
           else
             error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-            raise error_class.new(response.body, code: code)
+            raise error_class.new(response.body, code: code, headers: response.to_hash)
           end
         end
       end
@@ -77,7 +100,10 @@ module Mailchimp
       # @option request_options [Integer] :timeout_in_seconds
       #
       # @example
-      #   client.sms_campaigns.create(name: "name")
+      #   client.sms_campaigns.create(
+      #     name: "name",
+      #     list_id: 1
+      #   )
       #
       # @return [Mailchimp::Types::SmsCampaign]
       def create(request_options: {}, **params)
@@ -96,10 +122,10 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::SmsCampaign.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::SmsCampaign.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -140,10 +166,10 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::SmsCampaign.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::SmsCampaign.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -179,7 +205,7 @@ module Mailchimp
         return if code.between?(200, 299)
 
         error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-        raise error_class.new(response.body, code: code)
+        raise error_class.new(response.body, code: code, headers: response.to_hash)
       end
 
       # Update an SMS campaign.
@@ -217,10 +243,10 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::SmsCampaign.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::SmsCampaign.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -256,7 +282,7 @@ module Mailchimp
         return if code.between?(200, 299)
 
         error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-        raise error_class.new(response.body, code: code)
+        raise error_class.new(response.body, code: code, headers: response.to_hash)
       end
 
       # Schedule an SMS campaign for delivery.
@@ -299,7 +325,7 @@ module Mailchimp
         return if code.between?(200, 299)
 
         error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-        raise error_class.new(response.body, code: code)
+        raise error_class.new(response.body, code: code, headers: response.to_hash)
       end
 
       # Send an SMS campaign.
@@ -334,7 +360,7 @@ module Mailchimp
         return if code.between?(200, 299)
 
         error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-        raise error_class.new(response.body, code: code)
+        raise error_class.new(response.body, code: code, headers: response.to_hash)
       end
 
       # Get the content for an SMS campaign.
@@ -374,10 +400,10 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::SmsCampaignContent.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::SmsCampaignContent.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -419,10 +445,10 @@ module Mailchimp
         end
         code = response.code.to_i
         if code.between?(200, 299)
-          Mailchimp::Types::SmsCampaignContent.load(response.body)
+          (response.body.to_s.empty? ? nil : Mailchimp::Types::SmsCampaignContent.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
     end

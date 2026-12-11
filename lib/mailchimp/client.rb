@@ -1,29 +1,39 @@
 # frozen_string_literal: true
 
+# Copyright © 2026 Intuit Inc.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 module Mailchimp
   class Client
     # @param token [String]
     # @param base_url [String, nil]
-    # @param server_prefix [String, nil]
     # @param max_retries [Integer]
+    # @param timeout [Numeric]
     #
     # @return [void]
-    def initialize(token:, base_url: nil, server_prefix: nil, max_retries: 2)
-      unless server_prefix.nil?
-        server_prefix_value = server_prefix.nil? ? "us1" : server_prefix
-        environment_url_templates = {
-          Mailchimp::Environment::DEFAULT => "https://#{server_prefix_value}.api.mailchimp.com"
-        }
-        base_url = base_url.nil? ? "https://#{server_prefix_value}.api.mailchimp.com" : environment_url_templates.fetch(base_url, base_url)
-      end
-
+    def initialize(token:, base_url: nil, max_retries: 2, timeout: 60)
       @raw_client = Mailchimp::Internal::Http::RawClient.new(
         base_url: base_url || Mailchimp::Environment::DEFAULT,
         headers: {
+          "User-Agent" => "mailchimp-marketing/1.0.4",
           "X-Fern-Language" => "Ruby",
           Authorization: "Bearer #{token}"
         },
-        max_retries: max_retries
+        max_retries: max_retries,
+        timeout: timeout
       )
     end
 
@@ -40,6 +50,16 @@ module Mailchimp
     # @return [Mailchimp::ActivityFeed::Client]
     def activity_feed
       @activity_feed ||= Mailchimp::ActivityFeed::Client.new(client: @raw_client)
+    end
+
+    # @return [Mailchimp::Audiences::Client]
+    def audiences
+      @audiences ||= Mailchimp::Audiences::Client.new(client: @raw_client)
+    end
+
+    # @return [Mailchimp::Segments::Client]
+    def segments
+      @segments ||= Mailchimp::Segments::Client.new(client: @raw_client)
     end
 
     # @return [Mailchimp::AuthorizedApps::Client]

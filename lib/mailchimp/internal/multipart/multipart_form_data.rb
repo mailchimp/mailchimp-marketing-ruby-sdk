@@ -1,5 +1,21 @@
 # frozen_string_literal: true
 
+# Copyright © 2026 Intuit Inc.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 module Mailchimp
   module Internal
     module Multipart
@@ -30,13 +46,19 @@ module Mailchimp
         # Adds a file to the multipart form data.
         #
         # @param name [String] The name of the form field
-        # @param file [#read] The file or readable object
-        # @param filename [String, nil] Optional filename (defaults to basename of path for File objects)
+        # @param file [String, #read] A path to a file on disk, or a file/readable object
+        # @param filename [String, nil] Optional filename (defaults to basename of the path for paths and File objects,
+        #   and to the field name for readable objects without a path or name, such as StringIO)
         # @param content_type [String, nil] Optional content type (e.g. "image/png")
         # @return [self] Returns self for chaining
         def add_file(name:, file:, filename: nil, content_type: nil)
           headers = content_type ? { "Content-Type" => content_type } : nil
-          filename ||= filename_for(file)
+          if file.is_a?(::String)
+            filename ||= ::File.basename(file)
+            file = ::File.binread(file)
+          else
+            filename ||= filename_for(file) || name
+          end
           add_part(FormDataPart.new(name:, value: file, filename:, headers:))
         end
 
