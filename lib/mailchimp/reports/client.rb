@@ -1,5 +1,21 @@
 # frozen_string_literal: true
 
+# Copyright © 2026 Intuit Inc.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 module Mailchimp
   module Reports
     class Client
@@ -11,6 +27,13 @@ module Mailchimp
       end
 
       # Get campaign reports.
+      #
+      # Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::CampaignReport` in the
+      # `reports` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a
+      # `Mailchimp::Reports::Types::ListReportsResponse`, including its other fields.
+      #
+      # No request is sent by this call. The first page is requested when you start iterating (or call
+      # `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
       #
       # @param request_options [Hash]
       # @param params [Hash]
@@ -30,7 +53,7 @@ module Mailchimp
       # @example
       #   client.reports.list
       #
-      # @return [Mailchimp::Reports::Types::ListReportsResponse]
+      # @return [Mailchimp::Internal::OffsetItemIterator]
       def list(request_options: {}, **params)
         params = Mailchimp::Internal::Types::Utils.normalize_keys(params)
         query_params = {}
@@ -67,7 +90,7 @@ module Mailchimp
             [parsed_response, response]
           else
             error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-            raise error_class.new(response.body, code: code)
+            raise error_class.new(response.body, code: code, headers: response.to_hash)
           end
         end
       end
@@ -112,7 +135,7 @@ module Mailchimp
           (response.body.to_s.empty? ? nil : Mailchimp::Types::CampaignReport.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -156,7 +179,7 @@ module Mailchimp
           (response.body.to_s.empty? ? nil : Mailchimp::Reports::Types::ListAbuseReportsReportsResponse.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -204,7 +227,7 @@ module Mailchimp
           (response.body.to_s.empty? ? nil : Mailchimp::Types::AbuseComplaint.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -249,11 +272,18 @@ module Mailchimp
           (response.body.to_s.empty? ? nil : Mailchimp::Reports::Types::ListAdviceReportsResponse.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
       # Get information about clicks on specific links in your Mailchimp campaigns.
+      #
+      # Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::ClickDetailReport` in
+      # the `urls_clicked` field of every page, requesting pages as they are needed. Call `pages` on it to get each page
+      # as a `Mailchimp::Reports::Types::ListClickDetailsReportsResponse`, including its other fields.
+      #
+      # No request is sent by this call. The first page is requested when you start iterating (or call
+      # `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
       #
       # @param request_options [Hash]
       # @param params [Hash]
@@ -274,7 +304,7 @@ module Mailchimp
       # @example
       #   client.reports.list_click_details(campaign_id: "campaign_id")
       #
-      # @return [Mailchimp::Reports::Types::ListClickDetailsReportsResponse]
+      # @return [Mailchimp::Internal::OffsetItemIterator]
       def list_click_details(request_options: {}, **params)
         params = Mailchimp::Internal::Types::Utils.normalize_keys(params)
         query_params = {}
@@ -311,7 +341,7 @@ module Mailchimp
             [parsed_response, response]
           else
             error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-            raise error_class.new(response.body, code: code)
+            raise error_class.new(response.body, code: code, headers: response.to_hash)
           end
         end
       end
@@ -362,11 +392,18 @@ module Mailchimp
           (response.body.to_s.empty? ? nil : Mailchimp::Types::ClickDetailReport.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
       # Get information about list members who clicked on a specific link in a campaign.
+      #
+      # Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::ClickDetailMember` in
+      # the `members` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a
+      # `Mailchimp::Reports::Types::ListClickDetailMembersReportsResponse`, including its other fields.
+      #
+      # No request is sent by this call. The first page is requested when you start iterating (or call
+      # `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
       #
       # @param request_options [Hash]
       # @param params [Hash]
@@ -388,7 +425,7 @@ module Mailchimp
       #     link_id: "link_id"
       #   )
       #
-      # @return [Mailchimp::Reports::Types::ListClickDetailMembersReportsResponse]
+      # @return [Mailchimp::Internal::OffsetItemIterator]
       def list_click_detail_members(request_options: {}, **params)
         params = Mailchimp::Internal::Types::Utils.normalize_keys(params)
         query_params = {}
@@ -422,7 +459,7 @@ module Mailchimp
             [parsed_response, response]
           else
             error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-            raise error_class.new(response.body, code: code)
+            raise error_class.new(response.body, code: code, headers: response.to_hash)
           end
         end
       end
@@ -473,7 +510,7 @@ module Mailchimp
           (response.body.to_s.empty? ? nil : Mailchimp::Types::ClickDetailMember.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -517,11 +554,19 @@ module Mailchimp
           (response.body.to_s.empty? ? nil : Mailchimp::Reports::Types::ListDomainPerformanceReportsResponse.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
       # Get breakdown of product activity for a campaign
+      #
+      # Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each
+      # `Mailchimp::Reports::Types::ListEcommerceProductActivityReportsResponseProductsItem` in the `products` field of
+      # every page, requesting pages as they are needed. Call `pages` on it to get each page as a
+      # `Mailchimp::Reports::Types::ListEcommerceProductActivityReportsResponse`, including its other fields.
+      #
+      # No request is sent by this call. The first page is requested when you start iterating (or call
+      # `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
       #
       # @param request_options [Hash]
       # @param params [Hash]
@@ -540,7 +585,7 @@ module Mailchimp
       # @example
       #   client.reports.list_ecommerce_product_activity(campaign_id: "campaign_id")
       #
-      # @return [Mailchimp::Reports::Types::ListEcommerceProductActivityReportsResponse]
+      # @return [Mailchimp::Internal::OffsetItemIterator]
       def list_ecommerce_product_activity(request_options: {}, **params)
         params = Mailchimp::Internal::Types::Utils.normalize_keys(params)
         query_params = {}
@@ -575,7 +620,7 @@ module Mailchimp
             [parsed_response, response]
           else
             error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-            raise error_class.new(response.body, code: code)
+            raise error_class.new(response.body, code: code, headers: response.to_hash)
           end
         end
       end
@@ -620,11 +665,18 @@ module Mailchimp
           (response.body.to_s.empty? ? nil : Mailchimp::Reports::Types::ListEepurlReportsResponse.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
       # Get a list of member's subscriber activity in a specific campaign.
+      #
+      # Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::EmailActivity` in the
+      # `emails` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a
+      # `Mailchimp::Reports::Types::ListEmailActivityReportsResponse`, including its other fields.
+      #
+      # No request is sent by this call. The first page is requested when you start iterating (or call
+      # `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
       #
       # @param request_options [Hash]
       # @param params [Hash]
@@ -644,7 +696,7 @@ module Mailchimp
       # @example
       #   client.reports.list_email_activity(campaign_id: "campaign_id")
       #
-      # @return [Mailchimp::Reports::Types::ListEmailActivityReportsResponse]
+      # @return [Mailchimp::Internal::OffsetItemIterator]
       def list_email_activity(request_options: {}, **params)
         params = Mailchimp::Internal::Types::Utils.normalize_keys(params)
         query_params = {}
@@ -680,7 +732,7 @@ module Mailchimp
             [parsed_response, response]
           else
             error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-            raise error_class.new(response.body, code: code)
+            raise error_class.new(response.body, code: code, headers: response.to_hash)
           end
         end
       end
@@ -733,11 +785,19 @@ module Mailchimp
           (response.body.to_s.empty? ? nil : Mailchimp::Types::EmailActivity.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
       # Get top open locations for a specific campaign.
+      #
+      # Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each
+      # `Mailchimp::Reports::Types::ListLocationsReportsResponseLocationsItem` in the `locations` field of every page,
+      # requesting pages as they are needed. Call `pages` on it to get each page as a
+      # `Mailchimp::Reports::Types::ListLocationsReportsResponse`, including its other fields.
+      #
+      # No request is sent by this call. The first page is requested when you start iterating (or call
+      # `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
       #
       # @param request_options [Hash]
       # @param params [Hash]
@@ -755,7 +815,7 @@ module Mailchimp
       # @example
       #   client.reports.list_locations(campaign_id: "campaign_id")
       #
-      # @return [Mailchimp::Reports::Types::ListLocationsReportsResponse]
+      # @return [Mailchimp::Internal::OffsetItemIterator]
       def list_locations(request_options: {}, **params)
         params = Mailchimp::Internal::Types::Utils.normalize_keys(params)
         query_params = {}
@@ -789,12 +849,19 @@ module Mailchimp
             [parsed_response, response]
           else
             error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-            raise error_class.new(response.body, code: code)
+            raise error_class.new(response.body, code: code, headers: response.to_hash)
           end
         end
       end
 
       # Get detailed information about any campaign emails that were opened by a list member.
+      #
+      # Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::OpenActivity` in the
+      # `members` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a
+      # `Mailchimp::Reports::Types::ListOpenDetailsReportsResponse`, including its other fields.
+      #
+      # No request is sent by this call. The first page is requested when you start iterating (or call
+      # `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
       #
       # @param request_options [Hash]
       # @param params [Hash]
@@ -819,7 +886,7 @@ module Mailchimp
       #     since: "2016-04-12 12:00:00"
       #   )
       #
-      # @return [Mailchimp::Reports::Types::ListOpenDetailsReportsResponse]
+      # @return [Mailchimp::Internal::OffsetItemIterator]
       def list_open_details(request_options: {}, **params)
         params = Mailchimp::Internal::Types::Utils.normalize_keys(params)
         query_params = {}
@@ -857,7 +924,7 @@ module Mailchimp
             [parsed_response, response]
           else
             error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-            raise error_class.new(response.body, code: code)
+            raise error_class.new(response.body, code: code, headers: response.to_hash)
           end
         end
       end
@@ -908,11 +975,18 @@ module Mailchimp
           (response.body.to_s.empty? ? nil : Mailchimp::Types::OpenActivity.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
       # Get information about campaign recipients.
+      #
+      # Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::SentTo` in the `sent_to`
+      # field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a
+      # `Mailchimp::Reports::Types::ListSentToReportsResponse`, including its other fields.
+      #
+      # No request is sent by this call. The first page is requested when you start iterating (or call
+      # `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
       #
       # @param request_options [Hash]
       # @param params [Hash]
@@ -930,7 +1004,7 @@ module Mailchimp
       # @example
       #   client.reports.list_sent_to(campaign_id: "campaign_id")
       #
-      # @return [Mailchimp::Reports::Types::ListSentToReportsResponse]
+      # @return [Mailchimp::Internal::OffsetItemIterator]
       def list_sent_to(request_options: {}, **params)
         params = Mailchimp::Internal::Types::Utils.normalize_keys(params)
         query_params = {}
@@ -964,7 +1038,7 @@ module Mailchimp
             [parsed_response, response]
           else
             error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-            raise error_class.new(response.body, code: code)
+            raise error_class.new(response.body, code: code, headers: response.to_hash)
           end
         end
       end
@@ -1013,7 +1087,7 @@ module Mailchimp
           (response.body.to_s.empty? ? nil : Mailchimp::Types::SentTo.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
@@ -1057,11 +1131,18 @@ module Mailchimp
           (response.body.to_s.empty? ? nil : Mailchimp::Reports::Types::ListSubReportsReportsResponse.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
 
       # Get information about members who have unsubscribed from a specific campaign.
+      #
+      # Returns a `Mailchimp::Internal::OffsetItemIterator` that yields each `Mailchimp::Types::Unsubscribes` in the
+      # `unsubscribes` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as
+      # a `Mailchimp::Reports::Types::ListUnsubscribedReportsResponse`, including its other fields.
+      #
+      # No request is sent by this call. The first page is requested when you start iterating (or call
+      # `load_first_page`), so an API error is raised by the loop (or by `load_first_page`), not by this call.
       #
       # @param request_options [Hash]
       # @param params [Hash]
@@ -1079,7 +1160,7 @@ module Mailchimp
       # @example
       #   client.reports.list_unsubscribed(campaign_id: "campaign_id")
       #
-      # @return [Mailchimp::Reports::Types::ListUnsubscribedReportsResponse]
+      # @return [Mailchimp::Internal::OffsetItemIterator]
       def list_unsubscribed(request_options: {}, **params)
         params = Mailchimp::Internal::Types::Utils.normalize_keys(params)
         query_params = {}
@@ -1113,7 +1194,7 @@ module Mailchimp
             [parsed_response, response]
           else
             error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-            raise error_class.new(response.body, code: code)
+            raise error_class.new(response.body, code: code, headers: response.to_hash)
           end
         end
       end
@@ -1162,7 +1243,7 @@ module Mailchimp
           (response.body.to_s.empty? ? nil : Mailchimp::Types::Unsubscribes.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code)
+          raise error_class.new(response.body, code: code, headers: response.to_hash)
         end
       end
     end
