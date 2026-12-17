@@ -125,7 +125,11 @@ module Mailchimp
           (response.body.to_s.empty? ? nil : Mailchimp::Types::Batch.load(response.body))
         else
           error_class = Mailchimp::Errors::ResponseError.subclass_for_code(code)
-          raise error_class.new(response.body, code: code, headers: response.to_hash)
+          error_types = {
+            413 => Mailchimp::Types::ContentTooLargeErrorBody
+          }
+          error_body = Mailchimp::Errors::ResponseError.load_error_body(code, response.body, error_types)
+          raise error_class.new(response.body, code: code, body: error_body, headers: response.to_hash)
         end
       end
 

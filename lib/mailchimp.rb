@@ -1022,6 +1022,7 @@ module Mailchimp
     autoload :TemplateInstanceLinksItem, ::File.join(__dir__, "mailchimp/types/template_instance_links_item")
     autoload :TemplateInstanceContentType, ::File.join(__dir__, "mailchimp/types/template_instance_content_type")
     autoload :TemplateInstance, ::File.join(__dir__, "mailchimp/types/template_instance")
+    autoload :ContentTooLargeErrorBody, ::File.join(__dir__, "mailchimp/types/content_too_large_error_body")
     autoload :CampaignLinksItemMethod, ::File.join(__dir__, "mailchimp/types/campaign_links_item_method")
     autoload :CampaignLinksItem, ::File.join(__dir__, "mailchimp/types/campaign_links_item")
     autoload :CampaignDeliveryStatusStatus, ::File.join(__dir__, "mailchimp/types/campaign_delivery_status_status")

@@ -29,6 +29,8 @@ module Mailchimp
 
       field :contact_id, -> { String }, optional: true, nullable: false
 
+      field :date_added, -> { String }, optional: true, nullable: false
+
       field :email_address, -> { String }, optional: true, nullable: false
 
       field :email_client, -> { String }, optional: true, nullable: false
