@@ -4,3 +4,4 @@
 .gitattributes
 LICENSE
 NOTICE
+custom.gemspec.rb
