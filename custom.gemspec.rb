@@ -23,6 +23,9 @@
 # need to add it to the .fernignore file to prevent your changes from being overwritten.
 
 def add_custom_gemspec_data(spec)
+  spec.summary = "Official SDK for the Mailchimp Marketing API"
+  spec.description = "Official SDK for the Mailchimp Marketing API"
+
   # Example custom configurations (uncomment and modify as needed)
 
   # spec.authors = ["Your name"]
