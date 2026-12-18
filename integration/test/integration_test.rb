@@ -104,6 +104,12 @@ describe "Mailchimp Marketing API" do
     end
   end
 
+  it "GET /3.0/lists/{list_id}" do
+    list = CLIENT.lists.get(list_id: STATE.list_id)
+
+    assert_equal STATE.list_id, list.id
+  end
+
   it "POST /3.0/lists/{list_id}/members" do
     member = CLIENT.lists.create_member(
       list_id: STATE.list_id,
